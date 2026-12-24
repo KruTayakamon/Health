@@ -1,1503 +1,322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ร่วมทาง</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;700&display=swap">
+<meta name="claude:search" content="แดชบอร์ดสุขภาพส่วนตัวบนมือถือสำหรับดูอย่างเดียว มีสี่แท็บ วันนี้ ยิม ร่างกาย และนัดหมอ แสดงน้ำหนัก โปรตีน มื้ออาหาร และน้ำหนักที่ยกได้ในแต่ละเครื่อง ดูแนวโน้มไขมันและกล้ามเนื้อ หน้าตาพาสเทลมีมังกรน้อยเป็นเพื่อนร่วมทาง คล้ายแอปฟิตเนสและไดอารี่ลดน้ำหนัก">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* Layout: one-screen phone app; sticky header, scrolling content, fixed bottom tab bar. Home = today at a glance + the one action (weigh). */
-:root{
-  --bg:#FFF6F3; --surface:#FFFFFF; --fg:#4A3F55; --muted:#8C8198; --line:#F3E3EA;
-  --accent:#8E7CC3; --accent-ink:#FFFFFF; --accent-soft:#EFE9FB;
-  --warm:#E8955A; --warm-soft:#FFE9D6; --danger:#D9706B; --danger-soft:#FFE0DE; --ok:#5FB39A;
-  --mint:#CFF0E4; --pink:#FBD3E3; --sky:#D6ECFB; --butter:#FFF1BF; --lilac:#E6DDFB;
-  --display:"Mitr","Noto Sans Thai",sans-serif; --body:"Noto Sans Thai",system-ui,sans-serif;
-  --radius:18px; --shadow:0 2px 4px rgba(120,90,140,.06),0 10px 24px rgba(120,90,140,.10);
-}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#221C2B; --surface:#2D2638; --fg:#F2EAF6; --muted:#A99DB8; --line:#3E3450;
-  --accent:#C4B5FD; --accent-ink:#1F1830; --accent-soft:#3B314F;
-  --warm:#F5B583; --warm-soft:#4A3526; --danger:#F09C97; --danger-soft:#4A2A2C; --ok:#8FD7BC;
-  --mint:#2F4D44; --pink:#4E3140; --sky:#2E3F50; --butter:#4A4330; --lilac:#3B314F;
-  --shadow:0 2px 4px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.3); color-scheme:dark }}
-:root[data-theme="dark"]{
-  --bg:#221C2B; --surface:#2D2638; --fg:#F2EAF6; --muted:#A99DB8; --line:#3E3450;
-  --accent:#C4B5FD; --accent-ink:#1F1830; --accent-soft:#3B314F;
-  --warm:#F5B583; --warm-soft:#4A3526; --danger:#F09C97; --danger-soft:#4A2A2C; --ok:#8FD7BC;
-  --mint:#2F4D44; --pink:#4E3140; --sky:#2E3F50; --butter:#4A4330; --lilac:#3B314F;
-  --shadow:0 2px 4px rgba(0,0,0,.3),0 10px 24px rgba(0,0,0,.3); color-scheme:dark }
-*{box-sizing:border-box}
-html,body{height:100%}
-body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.5;margin:0}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-button,input,select,textarea{font:inherit;color:inherit}
-h1,h2,h3{font-family:var(--display);font-weight:500;line-height:1.25;margin:0;text-wrap:balance}
-h1{font-size:1.5rem}h2{font-size:1.2rem}h3{font-size:1.02rem}
-p{margin:0}
-.num{font-variant-numeric:tabular-nums}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 8px;
-  display:flex;align-items:baseline;justify-content:space-between;gap:12px;max-width:560px;margin:0 auto}
-header.top .brand{font-family:var(--display);font-size:1.35rem;font-weight:600;color:var(--accent)}
-header.top .date{color:var(--muted);font-size:.9rem}
-main{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  padding-block:4px calc(84px + env(safe-area-inset-bottom,0px))}
-section.view{display:flex;flex-direction:column;gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:0 1px 0 rgba(120,90,140,.03);display:flex;flex-direction:column;gap:10px;min-width:0}
-.card.primary{border-color:var(--accent);box-shadow:var(--shadow)}
-.eyebrow{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row>input{width:auto}
-.row.between{justify-content:space-between}
-.grow{flex:1 1 auto;min-width:0}
-.muted{color:var(--muted)}
-.small{font-size:.88rem}
-.big{font-family:var(--display);font-size:2.4rem;line-height:1;font-weight:600}
-.stat{display:flex;flex-direction:column;gap:2px;min-width:0}
-.stat .v{font-family:var(--display);font-size:1.5rem;font-weight:600;line-height:1.1}
-.stat .l{font-size:.8rem;color:var(--muted)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
-.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px;width:0;transition:width .4s ease}
-.bar>i.over{background:var(--warm)}
-.btn{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 16px;font-weight:500;cursor:pointer;text-align:center;min-height:46px}
-.btn:focus-visible,.tab:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn.accent{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:0 4px 12px rgba(142,124,195,.3)}
-.btn.ghost{background:transparent}
-.btn.warm{background:var(--warm-soft);border-color:transparent;color:var(--fg)}
-.btn.danger{background:var(--danger-soft);border-color:transparent;color:var(--fg)}
-.btn[disabled]{opacity:.55;cursor:default}
-.btn.block{width:100%}
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:.85rem;color:var(--muted)}
-input[type=text],input[type=number],textarea,select{width:100%;flex:1 1 140px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;min-width:0}
-textarea{min-height:88px;resize:vertical}
-input[type=range]{width:100%;accent-color:var(--accent)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:.9rem;cursor:pointer}
-.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8rem;background:var(--accent-soft);color:var(--fg)}
-.pill.warm{background:var(--warm-soft)}
-.pill.danger{background:var(--danger-soft)}
-.note{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:.92rem}
-.note.warm{background:var(--warm-soft)}
-.note.danger{background:var(--danger-soft)}
-.list{display:flex;flex-direction:column;gap:8px}
-.item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0}
-.item .t{flex:1 1 auto;min-width:0}
-.item .t b{font-weight:500}
-.item .del{border:none;background:transparent;color:var(--muted);cursor:pointer;padding:0 4px;font-size:1.1rem;line-height:1}
-.check{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.check>div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:.82rem;background:var(--bg)}
-.check>div.done{background:var(--accent-soft);border-color:var(--accent)}
-.check>div span{display:block;font-size:1.2rem}
-.score{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.score>div{text-align:center;font-size:.8rem;border-radius:8px;padding:6px 2px;background:var(--bg);border:1px solid var(--line)}
-.score>div b{display:block;font-size:1.1rem;font-weight:500}
-.spark{width:100%;height:64px;display:block}
-.chat{display:flex;flex-direction:column;gap:10px;min-height:120px}
-.msg{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-break:break-word}
-.msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
-.msg.ai{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
-.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:.85rem;text-align:center}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.tab{appearance:none;border:none;background:transparent;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.74rem;color:var(--muted);cursor:pointer}
-.tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tab.on{color:var(--accent);font-weight:500}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;z-index:20;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+:root{color-scheme:light;--bg:#fff4f6;--card:#ffffff;--ink:#2b1d2e;--soft:#6e5a72;--pink:#ff8fab;--mint:#7fd8be;--lav:#b8a1ff;--sun:#ffd66b;--line:#f1dbe2;--accent:#e8436f}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1420;--card:#2a1f2e;--ink:#fbeff4;--soft:#c8b3cc;--line:#3d2e42;--accent:#ff7aa0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1420;--card:#2a1f2e;--ink:#fbeff4;--soft:#c8b3cc;--line:#3d2e42;--accent:#ff7aa0}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,7vw,40px)}h2{font-size:22px;margin-bottom:10px}h3{font-size:17px}
+main{max-width:720px;margin:0 auto;padding:0 16px}
+header{background:linear-gradient(160deg,var(--pink),var(--lav));color:#2b1d2e;padding:18px 16px 22px}
+header .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:12px;align-items:center}
+header p{margin:6px 0 0;font-size:16px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin:16px 0;box-shadow:0 2px 0 var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.big{font-family:Mitr,sans-serif;font-size:42px;line-height:1}
+.muted{color:var(--soft);font-size:14px}
+button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 16px;border-radius:14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button.chip{border-width:1.5px;border-color:var(--line);border-radius:999px;padding:6px 14px}
+button.chip.on{background:var(--mint);border-color:var(--mint);color:#1b2b26}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:14px;color:var(--soft);margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.anchors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.anchor{border-radius:18px;padding:12px;background:var(--bg);text-align:center;border:2px dashed var(--line)}
+.anchor.done{background:var(--mint);border:2px solid var(--mint);color:#1b2b26}
+.anchor b{display:block;font-family:Mitr,sans-serif;font-size:20px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0)}
+nav a{text-align:center;padding:10px 4px;color:var(--soft);text-decoration:none;font-size:14px;min-height:56px}
+nav a.on{color:var(--accent);font-weight:600}
+nav svg{display:block;margin:0 auto 2px;width:24px;height:24px}
+.ex{border-top:1px solid var(--line);padding:12px 0}
+.ex .sets{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+.up{color:var(--accent);font-weight:600;font-size:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}
+.flag{border-left:6px solid var(--accent);padding:8px 12px;margin:8px 0;background:var(--bg);border-radius:10px}
+svg.chart{width:100%;height:170px;display:block}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 .toast.show{opacity:1}
-.result{border-left:3px solid var(--accent);padding-left:12px;display:flex;flex-direction:column;gap:8px}
-.result h3{color:var(--accent)}
-.divider{height:1px;background:var(--line)}
-.hotline{border:1px solid var(--danger);border-radius:12px;padding:12px;background:var(--danger-soft)}
-.hotline b{font-size:1.3rem;font-family:var(--display)}
-details summary{cursor:pointer;color:var(--muted);font-size:.9rem}
-img.preview{max-width:100%;border-radius:10px;max-height:220px;object-fit:cover}
-/* play layer */
-.hero{background:linear-gradient(150deg,var(--lilac),var(--pink) 55%,var(--sky));border-color:transparent;box-shadow:var(--shadow);gap:12px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:var(--butter);opacity:.5;pointer-events:none}
-.hero>*{position:relative}
-.mascot{width:108px;height:108px;flex:0 0 108px}
-.gift{background:linear-gradient(140deg,var(--butter),var(--pink));border-color:transparent;text-align:center;align-items:center}
-.giftbox{font-size:3rem;line-height:1;cursor:pointer;transition:transform .2s}
-.giftbox.shake{animation:shake .6s ease-in-out 2}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
-.reveal{background:var(--surface);border-radius:14px;padding:12px;width:100%;display:flex;flex-direction:column;gap:6px;align-items:center}
-.reveal .big{font-size:2.6rem}
-.rar1{color:var(--muted)}.rar2{color:var(--accent)}.rar3{color:var(--warm)}
-.album{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.stk{aspect-ratio:1;border-radius:14px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.68rem;text-align:center;padding:4px;color:var(--muted);cursor:pointer}
-.stk .e{font-size:1.7rem;line-height:1}
-.stk.locked .e{filter:grayscale(1);opacity:.25}
-.stk.own{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
-.stk.eq{outline:2px solid var(--warm)}
-.map{width:100%;height:auto;display:block}
-.chg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.chg>div{background:var(--bg);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
-.chg b{font-family:var(--display);font-size:1.4rem;font-weight:500}
-.chg span{font-size:.78rem;color:var(--muted)}
-.cmp{display:flex;flex-direction:column;gap:6px}
-.cmp .r{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;font-size:.88rem;align-items:center}
-.cmp .r .d{font-weight:700}
-.up{color:var(--ok)}.dn{color:var(--danger)}
-.form{background:linear-gradient(150deg,var(--sky),var(--mint) 60%,var(--butter));border-color:transparent;box-shadow:var(--shadow)}
-.form .top{display:flex;gap:12px;align-items:center}
-.form img{width:112px;height:112px;border-radius:22px;flex:0 0 112px;background:#FFF9EE;object-fit:cover;box-shadow:0 6px 16px rgba(120,90,140,.15)}
-.form .nm{font-family:var(--display);font-size:1.25rem;font-weight:500;line-height:1.2}
-.traits{display:flex;gap:6px;flex-wrap:wrap}
-.trait{border-radius:999px;padding:3px 10px;font-size:.78rem;background:var(--surface);border:1px solid var(--line)}
-.trait.base{background:var(--warm-soft);border-color:transparent}
-.trait.lock{opacity:.5;border-style:dashed}
-.zoo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.zoo>div{text-align:center;font-size:.72rem;display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--muted)}
-.zoo img{width:100%;aspect-ratio:1;border-radius:16px;background:#FFF9EE;object-fit:cover}
-.zoo>div.lock img{filter:grayscale(1) brightness(.3) contrast(0);opacity:.35}
-.zoo>div.now{color:var(--fg);font-weight:500}
-.zoo>div.now img{outline:3px solid var(--accent)}
-.body{background:linear-gradient(150deg,var(--sky),var(--lilac));border-color:transparent}
-.vitals{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.vitals>div{background:var(--surface);border-radius:10px;padding:6px 4px;text-align:center}
-.vitals b{display:block;font-family:var(--display);font-size:1.05rem;font-weight:500}
-.vitals span{font-size:.68rem;color:var(--muted)}
-.forecast{background:var(--surface);border-radius:12px;padding:12px;white-space:pre-wrap;font-size:.95rem}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap}
-.thumbs img{width:48px;height:48px;object-fit:cover;border-radius:8px}
-.gym{background:linear-gradient(150deg,var(--mint),var(--butter));border-color:transparent}
-.sess{display:flex;flex-direction:column;gap:6px}
-.sess label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border-radius:10px;padding:8px 10px;font-size:.92rem;cursor:pointer}
-.sess input{margin-top:4px;accent-color:var(--accent)}
-.sess small{display:block;color:var(--muted);font-size:.78rem}
-.visits{display:flex;gap:4px;flex-wrap:wrap}
-.visits i{width:14px;height:14px;border-radius:4px;background:var(--surface);border:1px solid var(--line);display:block}
-.visits i.on{background:var(--accent);border-color:var(--accent)}
-input[type=file].file{display:block;width:100%;border:1px dashed var(--accent);background:var(--accent-soft);border-radius:12px;padding:10px;font-size:.9rem;color:var(--fg)}
-input[type=file].file::file-selector-button{border:none;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:8px 12px;margin-right:10px;font:inherit}
-.quest{cursor:pointer}
-.quest:active{transform:scale(.99)}
-.quickmove{display:flex;gap:6px;flex-wrap:wrap}
-.scan{background:#1B1530;border-color:transparent;color:#EDE7FF}
-.scan .eyebrow,.scan .muted{color:#B4A7D6}
-.scan .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.scan .fig{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.72rem;text-align:center}
-.scan .fig svg{width:100%;height:auto;display:block}
-.scan .fig b{font-family:var(--display);font-size:1rem;font-weight:500}
-.scan .fig .d{color:#7FE3C4}
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mgrid .field label{font-size:.8rem}
-.comp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.comp>div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
-.comp b{display:block;font-family:var(--display);font-size:1.3rem;font-weight:500}
-.comp span{font-size:.75rem;color:var(--muted)}
-.linkrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.linkrow .btn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px}
-.linkrow .btn span{font-size:1.4rem;line-height:1}
-.hero .top{display:flex;gap:12px;align-items:center}
-.mascot{width:96px;height:96px;flex:0 0 96px}
-.mascot svg{width:100%;height:100%;display:block}
-.bob{animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.bubble{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.95rem;flex:1 1 auto;min-width:0}
-.bubble::before{content:"";position:absolute;left:-7px;top:18px;width:12px;height:12px;background:var(--surface);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
-.lvl{display:flex;gap:10px;align-items:center}
-.lvl .badge{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.85rem;white-space:nowrap}
-.lvl .title{font-family:var(--display);font-weight:600}
-.xpbar{height:8px;border-radius:5px;background:var(--line);overflow:hidden}
-.xpbar>i{display:block;height:100%;background:var(--warm);border-radius:5px;transition:width .5s ease}
-.streak{display:flex;gap:14px;font-size:.9rem;flex-wrap:wrap}
-.streak b{font-family:var(--display);font-size:1.15rem}
-.quests{display:flex;flex-direction:column;gap:6px}
-.quest{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
-.quest .box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:.85rem;flex:0 0 24px}
-.quest.done{background:var(--accent-soft);border-color:var(--accent)}
-.quest.done .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.quest .xp{margin-left:auto;font-size:.8rem;color:var(--warm);font-weight:700;white-space:nowrap}
-.ring{position:relative;width:150px;height:150px;flex:0 0 150px;margin:0 auto}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.ring .c b{font-family:var(--display);font-size:1.6rem;line-height:1}
-.ring .c span{font-size:.75rem;color:var(--muted)}
-.phases{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
-.phases>div{font-size:.7rem;text-align:center;padding:5px 2px;border-radius:7px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
-.phases>div.on{background:var(--accent-soft);border-color:var(--accent);color:var(--fg)}
-.phases>div.past{opacity:.55}
-.glasses{display:flex;gap:6px;flex-wrap:wrap}
-.glass{width:34px;height:40px;border:none;background:transparent;padding:0;cursor:pointer}
-.glass svg{width:100%;height:100%}
-.celebrate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(0,0,0,.35);padding:16px}
-.celebrate .box{background:var(--surface);border-radius:20px;padding:24px 20px;max-width:340px;width:100%;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
-.celebrate .box .mascot{width:120px;height:120px;flex-basis:120px}
-canvas.confetti{position:fixed;inset:0;z-index:31;pointer-events:none}
-.mascot{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.mascot svg{transform-origin:50% 90%;animation:breathe 3.6s ease-in-out infinite}
-@keyframes breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
-.mascot.boing svg{animation:boing .6s cubic-bezier(.3,1.6,.5,1)}
-@keyframes boing{0%{transform:scale(1)}30%{transform:scale(1.15,.85) translateY(4px)}60%{transform:scale(.92,1.1) translateY(-10px)}100%{transform:scale(1)}}
-.mascot.blink svg [data-eye]{transform-box:fill-box;transform-origin:center;animation:blink .18s ease-in-out}
-@keyframes blink{50%{transform:scaleY(.1)}}
-.mascot.wave [data-arm]{transform-box:fill-box;transform-origin:20% 10%;animation:wave .9s ease-in-out}
-@keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-35deg)}50%{transform:rotate(-10deg)}75%{transform:rotate(-35deg)}}
-.zoo svg{width:100%;height:auto;aspect-ratio:1;border-radius:16px;background:var(--bg);display:block}
-.zoo>div.lock svg{filter:brightness(0) opacity(.18)}
-.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.pick button{border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:4px 2px 6px;cursor:pointer;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--fg)}
-.pick button.on{border-color:var(--accent);background:var(--accent-soft)}
-.pick svg{width:100%;height:auto}
-.stagebar{height:8px;border-radius:5px;background:var(--surface);overflow:hidden}
-.stagebar>i{display:block;height:100%;background:var(--accent);border-radius:5px}
-.xpfloat{position:fixed;z-index:25;pointer-events:none;font-family:var(--display);font-weight:600;color:var(--warm);font-size:1.3rem;text-shadow:0 2px 6px rgba(0,0,0,.15);animation:floatup 1.4s ease-out forwards}
-@keyframes floatup{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
-.quick{display:flex;gap:8px;flex-wrap:wrap}
-.quick button{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;font-size:.85rem;text-align:left;cursor:pointer;max-width:100%;display:flex;flex-direction:column;gap:2px}
-.quick button small{color:var(--muted);font-size:.72rem}
-.quick button:active{transform:scale(.96)}
-@media (prefers-reduced-motion: reduce){ .bar>i,.toast,.xpbar>i{transition:none} .bob,.mascot svg,.mascot [data-arm]{animation:none!important} .xpfloat{animation-duration:.01s} }
+.next{background:var(--sun);color:#2b1d2e;border-radius:22px;padding:16px 18px;margin:16px 0}
+.next h3{margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-
-<header class="top">
-  <div class="brand">ร่วมทาง</div>
-  <div class="date num" id="hdrDate"></div>
-</header>
-
+</head>
+<body>
+<header><div class="in">
+  <div><h1 id="hTitle">สวัสดีครับ นวล</h1><p id="hSub">กำลังโหลดข้อมูล…</p></div>
+  <svg id="dragon" viewBox="0 0 120 120" aria-label="มังกรน้อย เพื่อนร่วมทาง"></svg>
+</div></header>
 <main>
-<!-- ========== HOME ========== -->
-<section class="view" id="view-home">
-  <div class="card hero" id="hero">
-    <div class="top">
-      <div class="mascot bob" id="mascot"></div>
-      <div class="bubble" id="bubble">สวัสดี ฉันคือเพื่อนร่วมทางของคุณ</div>
-    </div>
-    <div class="lvl"><span class="badge num" id="lvlBadge">Lv.1</span><span class="title" id="lvlTitle">เริ่มออกเดิน</span><span class="small muted num grow" style="text-align:right" id="xpText">0 / 50 XP</span></div>
-    <div class="xpbar"><i id="xpBar"></i></div>
-    <div class="streak">
-      <span>🔥 <b class="num" id="streakN">0</b> วันติด</span>
-      <span>❄️ <b class="num" id="freezeN">1</b> วันพักที่ใช้ได้</span>
-      <span>⭐ <b class="num" id="xpTotal">0</b> XP รวม</span>
-    </div>
-  </div>
 
-  <div class="card" id="pickCard" hidden>
-    <div class="eyebrow">เลือกเพื่อนร่วมทาง</div>
-    <p class="small">ตัวนี้จะอยู่กับคุณตลอดทาง และค่อย ๆ เปลี่ยนรูปร่างไปพร้อมกับคุณ เปลี่ยนตัวทีหลังได้ ของขวัญไม่หาย</p>
-    <div class="pick" id="pickHome"></div>
-  </div>
+<section id="v-today">
+  <div class="next" id="nextBox"><h3>ทำต่อ 1 อย่าง</h3><div id="nextText">…</div></div>
 
-  <div class="card form" id="formCard">
-    <div class="row between"><div class="eyebrow">รูปร่างของเพื่อน</div><span class="small muted num" id="formKg"></span></div>
-    <div><div class="nm" id="formName"></div><p class="small" id="formBio"></p></div>
-    <div class="stagebar"><i id="stageBar"></i></div>
-    <div class="traits" id="formTraits"></div>
-    <p class="small muted" id="formNext"></p>
-  </div>
-
-  <div class="card gift" id="giftCard">
-    <div class="eyebrow">กล่องของขวัญวันนี้</div>
-    <div class="giftbox" id="giftBox">🎁</div>
-    <p class="small" id="giftHint">บันทึกอะไรสักอย่างวันนี้ กล่องจะเปิดได้</p>
-    <button class="btn accent" id="giftOpen" hidden>เปิดกล่อง</button>
-    <div class="reveal" id="giftReveal" hidden></div>
-  </div>
-
-  <div class="card primary" id="weighCard">
-    <div class="eyebrow">สิ่งเดียวของวันนี้</div>
-    <h2 id="weighTitle">พิมพ์เลขบนตาชั่ง</h2>
-    <div class="row">
-      <input type="number" inputmode="decimal" step="0.1" min="40" max="250" id="weighInput" placeholder="เช่น 114.6" class="grow">
-      <button class="btn accent" id="weighSave">บันทึก</button>
-    </div>
-    <p class="small muted" id="weighHint">ชั่งหลังเข้าห้องน้ำ ก่อนกิน ชุดเดิม แล้วไม่ต้องดูเลขรายวัน ดูค่าเฉลี่ย 7 วันข้างล่างแทน</p>
-  </div>
-
-  <div class="card body" id="bodyCard">
-    <div class="row between"><div class="eyebrow">พยากรณ์ร่างกายวันนี้</div><span class="small muted" id="bodyDate"></span></div>
-    <div class="vitals" id="vitals" hidden></div>
-    <div class="forecast" id="forecast" hidden></div>
-    <p class="small" id="bodyHint">ส่งภาพหน้าจอ Samsung Health (คะแนนพลังงาน + การนอน) ให้โค้ชในแชตเช็กอินตอนเช้า โค้ชอ่านแล้วพยากรณ์จะมาขึ้นตรงนี้เอง · ถ้าเครื่องคุณเลือกรูปในแอปนี้ได้ ใช้ช่องข้างล่างก็ได้</p>
-    <div class="thumbs" id="bodyThumbs"></div>
-    <div class="row">
-      <input type="file" id="bodyShots" class="file grow" accept="image/*" multiple aria-label="เลือกภาพหน้าจอ Samsung Health 1–4 รูป">
-      <button class="btn accent" id="bodyRead" hidden>อ่านและพยากรณ์</button>
-    </div>
-    <p class="small muted" id="bodyStatus"></p>
+  <div class="card">
+    <h2>โปรตีนวันนี้</h2>
+    <div class="row" style="justify-content:space-between"><span class="big" id="protNow">0</span><span class="muted" id="protGoal">เป้า 130–150 g</span></div>
+    <div class="bar" style="margin:10px 0 14px"><i id="protBar" style="width:0"></i></div>
+    <div class="anchors" id="anchors"></div>
   </div>
 
   <div class="card">
-    <div class="row between"><div class="eyebrow">ภารกิจวันนี้</div><span class="small muted num" id="questDone">0/5</span></div>
-    <div class="quests" id="quests"></div>
-    <p class="small muted">ทำได้ข้อเดียวก็นับ ไม่มีติดลบ ข้อแรกคือข้อบังคับ ที่เหลือเป็นของแถม</p>
-  </div>
-
-  <div class="card" id="kitchenCard">
-    <div class="row between"><div class="eyebrow">นาฬิกาปิดครัว</div><span class="pill" id="kitchenPill">ครัวเปิดอยู่</span></div>
-    <div class="row" style="align-items:center">
-      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="var(--line)" stroke-width="10" fill="none"/><circle id="ringArc" cx="60" cy="60" r="52" stroke="var(--accent)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
-        <div class="c"><b class="num" id="ringTime">0:00</b><span id="ringGoal">เป้า 12 ชม.</span></div></div>
-      <div class="grow" style="display:flex;flex-direction:column;gap:8px;min-width:140px">
-        <p class="small" id="kitchenPhase">ปิดครัวหลังมื้อเย็น แล้วเปิดตอนเช้า 12 ชม. พอ ไม่ต้องยาวกว่านั้น</p>
-        <button class="btn accent" id="kitchenToggle">ปิดครัวแล้ว</button>
-      </div>
-    </div>
-    <div class="phases" id="phases">
-      <div data-h="0">0–3 ชม.<br>กำลังย่อย</div><div data-h="3">3–6<br>น้ำตาลลง</div><div data-h="6">6–12<br>ใช้ไขมันสะสม</div><div data-h="12">12+<br>ครบแล้ว</div>
-    </div>
-    <p class="small muted">ไม่เกิน 14–16 ชม. เพราะกิน metformin ถ้าหิวจริงก่อนครบ ให้กินโปรตีน ไม่ต้องฝืน</p>
+    <h2>พลังงานวันนี้</h2>
+    <div class="row" style="justify-content:space-between"><span class="big" id="kcalNow">0</span><span class="muted" id="kcalGoal"></span></div>
+    <div class="bar" style="margin:10px 0"><i id="kcalBar" style="width:0;background:var(--lav)"></i></div>
+    <ul class="list" id="foodList" style="margin-top:8px"></ul>
+    <p class="muted" id="drinkNote" style="margin-bottom:0"></p>
+    <p class="muted" id="wNote" style="margin-bottom:0"></p>
   </div>
 
   <div class="card">
-    <div class="row between"><div class="eyebrow">น้ำวันนี้</div><span class="small muted num" id="waterText">0 / 8 แก้ว</span></div>
-    <div class="glasses" id="glasses"></div>
   </div>
 
   <div class="card">
-    <div class="row between"><div class="eyebrow">น้ำหนัก</div><span class="pill" id="trendPill">ยังไม่มีข้อมูล</span></div>
-    <div class="stats">
-      <div class="stat"><span class="v num" id="wLatest">–</span><span class="l">ล่าสุด</span></div>
-      <div class="stat"><span class="v num" id="wAvg">–</span><span class="l">เฉลี่ย 7 วัน</span></div>
-      <div class="stat"><span class="v num" id="wDelta">–</span><span class="l">เทียบสัปดาห์ก่อน</span></div>
-    </div>
-    <svg class="spark" id="spark" viewBox="0 0 320 64" preserveAspectRatio="none" aria-label="กราฟน้ำหนัก 28 วัน"></svg>
-    <p class="small muted">เป้าถัดไป: <b id="nextMilestone">112</b> กก.</p>
-  </div>
-
-  <div class="card">
-    <div class="row between"><div class="eyebrow">วันนี้</div><span class="small muted num" id="todayKind">วันปกติ</span></div>
-    <div>
-      <div class="row between small"><span>พลังงาน</span><span class="num" id="kcalText">0 / 1,700</span></div>
-      <div class="bar"><i id="kcalBar"></i></div>
-    </div>
-    <div>
-      <div class="row between small"><span>โปรตีน</span><span class="num" id="protText">0 / 140 ก.</span></div>
-      <div class="bar"><i id="protBar"></i></div>
-    </div>
-    <div class="check" id="todayCheck">
-      <div id="ck-weigh"><span>⚖️</span>ชั่ง</div>
-      <div id="ck-eat"><span>🍚</span>กิน</div>
-      <div id="ck-move"><span>🏃</span>ขยับ</div>
-      <div id="ck-night"><span>🌙</span>คืนนี้</div>
-    </div>
-    <p class="small muted" id="returnLine"></p>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">สมุดหลักฐาน</div>
-    <p id="winLine" class="small">ยังไม่มีบันทึก ทุกก้าวเล็ก ๆ จะถูกจดไว้ตรงนี้</p>
-    <div class="linkrow">
-      <button class="btn" id="goMap"><span>🗺️</span>แผนที่การเดินทาง</button>
-      <button class="btn" id="goAlbum"><span>📒</span>กล่องสะสม</button>
-      <button class="btn" id="goScan"><span>🧬</span>ร่างกายของฉัน</button>
-      <button class="btn" id="goWeek"><span>📊</span>สรุปสัปดาห์</button>
-      <button class="btn warm" id="badDay"><span>🛌</span>วันนี้ไม่ไหว</button>
-    </div>
-  </div>
-
-  <div class="card" id="badDayCard" hidden>
-    <h3>โอเค วันนี้ไม่ต้องทำอะไร</h3>
-    <p id="badDayText" class="small"></p>
-    <div class="note">ขั้นต่ำสุดของวันนี้ เลือกอันเดียว: ดื่มน้ำ 1 แก้ว · กินไข่ต้ม 1 ฟอง · นอนให้ตรงเวลา · หรือแค่เปิดมาอีกทีพรุ่งนี้เช้า</div>
-    <p class="small muted">พรุ่งนี้เริ่มใหม่จากศูนย์ ไม่มีการชดเชย ไม่มีหนี้ ถ้าอยากคุย กดแท็บ "คุย"</p>
-    <button class="btn ghost" id="badDayClose">ปิด</button>
   </div>
 </section>
 
-<!-- ========== EAT ========== -->
-<section class="view" id="view-eat" hidden>
-  <div class="card" id="quickCard" hidden>
-    <div class="row between"><div class="eyebrow">กินอันเดิม แตะเดียว</div><span class="small muted">ไม่ใช้โควตา AI</span></div>
-    <div class="quick" id="quickList"></div>
+<section id="v-gym" hidden>
+  <div class="card">
+    <h2>ยิม 30 ครั้งใน 90 วัน</h2>
+    <p class="muted" style="margin:0 0 6px">แค่ไปถึงแล้วอบซาวน่าก็นับ 1 ครั้ง</p>
+    <div class="row" style="justify-content:space-between"><span class="big" id="gymN">0</span><span class="muted" id="gymPace"></span></div>
+    <div class="bar" style="margin:10px 0"><i id="gymBar" style="width:0;background:var(--mint)"></i></div>
   </div>
   <div class="card">
-    <div class="eyebrow">กิน</div>
-    <div class="chips" id="mealChips">
-      <button class="chip" data-v="เช้า">เช้า</button><button class="chip" data-v="กลางวัน">กลางวัน</button>
-      <button class="chip" data-v="ว่าง">ว่าง</button><button class="chip" data-v="เย็น">เย็น</button>
-    </div>
-    <div class="field"><label for="foodText">กินอะไร บอกขนาดด้วยถ้าทำได้ (ข้าวครึ่งจาน หมูกรอบ 6 ชิ้น แก้วใหญ่)</label>
-      <textarea id="foodText" placeholder="เช่น กะเพราหมูสับไข่ดาว ข้าวครึ่งจาน จากร้านตามสั่ง"></textarea></div>
-    <div class="row">
-      <input type="file" id="foodPhoto" class="file grow" accept="image/*" aria-label="ถ่ายรูปหรือเลือกรูปอาหาร">
-      <label class="row small" style="gap:6px"><input type="checkbox" id="foodSocial"> มื้อสังคม/บุฟเฟ่ต์</label>
-    </div>
-    <img class="preview" id="foodPreview" alt="" hidden>
-    <div class="row">
-      <button class="btn accent grow" id="foodAnalyze">วิเคราะห์</button>
-      <button class="btn grow" id="foodAsk">แค่ถาม ยังไม่กิน</button>
-    </div>
-    <p class="small muted" id="foodStatus">ถ้าเลือกรูปไม่ได้บนเครื่องนี้ พิมพ์บอกแทน หรือส่งรูปให้โค้ชในแชตเช็กอินกลางวัน</p>
-  </div>
-
-  <div class="card" id="foodResult" hidden>
-    <div class="result">
-      <h3 id="frTitle">ผลวิเคราะห์</h3>
-      <div class="stats">
-        <div class="stat"><span class="v num" id="frKcal">–</span><span class="l">กิโลแคลอรี่ (ช่วง)</span></div>
-        <div class="stat"><span class="v num" id="frProt">–</span><span class="l">โปรตีน ก.</span></div>
-        <div class="stat"><span class="v" id="frConf">–</span><span class="l">ความมั่นใจ</span></div>
-      </div>
-      <div class="score" id="frScore"></div>
-      <p class="small" id="frDriver"></p>
-      <p id="frFeedback"></p>
-      <div class="note" id="frSwap"></div>
-      <div><div class="eyebrow">มื้อถัดไป</div><div class="list small" id="frNext"></div></div>
-      <p class="small" id="frOne"></p>
-    </div>
-    <div class="row">
-      <button class="btn accent grow" id="foodSave">บันทึกมื้อนี้</button>
-      <button class="btn ghost" id="foodDiscard">ไม่บันทึก</button>
-    </div>
-  </div>
-
-  <div class="card" id="foodManual" hidden>
-    <div class="eyebrow">บันทึกเอง (วิเคราะห์อัตโนมัติไม่พร้อมตอนนี้)</div>
-    <div class="row">
-      <div class="field grow"><label for="mKcal">กิโลแคลอรี่</label><input type="number" id="mKcal" inputmode="numeric"></div>
-      <div class="field grow"><label for="mProt">โปรตีน (ก.)</label><input type="number" id="mProt" inputmode="numeric"></div>
-    </div>
-    <button class="btn accent" id="foodManualSave">บันทึก</button>
-  </div>
-
-  <div class="card">
-    <div class="row between"><div class="eyebrow">วันนี้กินไป</div><span class="small muted num" id="eatTotals"></span></div>
-    <div class="list" id="foodList"><p class="small muted">ยังไม่มีมื้อวันนี้</p></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="dayTitle">วัน A</h2>
+      <div class="row" id="dayPick"></div></div>
+    <p class="muted">ท่าละ 2–3 เซต 8–12 ครั้ง เหลือแรงอีก 2 ครั้ง · หายใจออกตอนออกแรง ไม่กลั้นหายใจ · ส่งในแชต เช่น <b>legpress 60 12 12 10</b></p>
+    <div id="exList"></div>
+    <div class="grid2" style="margin-top:10px">
   </div>
 </section>
 
-<!-- ========== MOVE ========== -->
-<section class="view" id="view-move" hidden>
-  <div class="card gym" id="gymCard">
-    <div class="row between"><div class="eyebrow">ยิม 90 วัน · ไปให้ครบ 30 ครั้ง</div><span class="small num" id="gymCount">0 / 30</span></div>
-    <div class="visits" id="gymVisits"></div>
-    <p class="small" id="gymWhy">สมาชิกเหลือ ~3 เดือน ทุกครั้งที่ไปนับหมด แม้ไปแค่อบไอน้ำ กฎเดียวคือ "ไปให้ถึงประตู" ที่เหลือค่อยว่ากัน</p>
-    <div class="divider"></div>
-    <div class="row between"><h3 id="sessTitle">วันนี้ที่ยิม</h3><span class="pill" id="sessTag"></span></div>
-    <p class="small muted" id="sessNote"></p>
-    <div class="sess" id="sessList"></div>
-    <div class="row">
-      <button class="btn accent grow" id="gymDone">ถึงยิมแล้ว / ทำเสร็จ บันทึก</button>
-      <button class="btn grow" id="gymSauna">วันนี้แค่ซาวน่า ก็นับ</button>
-    </div>
-    <p class="small muted" id="gymStatus"></p>
+<section id="v-body" hidden>
+  <div class="card">
+    <h2 id="avgTitle">เฉลี่ย 7 วัน</h2>
+    <svg class="chart" id="wChart" role="img" aria-label="กราฟน้ำหนัก"></svg>
+    <p class="muted" id="goalLine" style="margin-bottom:0"></p>
   </div>
   <div class="card">
-    <div class="eyebrow">ขยับ</div>
-    <div class="field"><label for="moveText">ทำอะไร นานแค่ไหน (เดินลู่ 40 นาที / เวท 4 ท่า + เดิน 15 / เดินห้างกับเพื่อน 1 ชม.)</label>
-      <textarea id="moveText" placeholder="เช่น ยิม เครื่อง 4 ท่า 2 เซ็ต แล้วเดินลู่ 15 นาที"></textarea></div>
-    <div class="row">
-      <div class="field grow"><label for="moveMin">นาที</label><input type="number" id="moveMin" inputmode="numeric" placeholder="40"></div>
-      <div class="field grow"><label for="moveKcalWatch">นาฬิกาบอก (ถ้ามี)</label><input type="number" id="moveKcalWatch" inputmode="numeric" placeholder="kcal"></div>
-    </div>
-    <div class="eyebrow">หรือแตะเดียว (ไม่ใช้โควตา)</div>
-    <div class="quickmove">
-      <button class="chip" data-q="เดิน|20|เบา">เดิน 20 นาที</button><button class="chip" data-q="เดิน|30|เบา">เดิน 30 นาที</button>
-      <button class="chip" data-q="เดินห้าง/เดินเล่นกับเพื่อน|60|เบา">เดินห้าง 1 ชม.</button><button class="chip" data-q="ยืดเหยียด|10|เบา">ยืดเหยียด 10 นาที</button>
-      <button class="chip" data-q="เดินลู่|20|กลาง">เดินลู่ 20 นาที</button>
-    </div>
-    <button class="btn accent" id="moveAnalyze">ประเมินและบันทึก</button>
-    <p class="small muted" id="moveStatus"></p>
-  </div>
-  <div class="card" id="moveResult" hidden>
-    <div class="result">
-      <h3 id="mrTitle"></h3>
-      <div class="stats">
-        <div class="stat"><span class="v num" id="mrKcal">–</span><span class="l">ที่ควรนับจริง</span></div>
-        <div class="stat"><span class="v num" id="mrMin">–</span><span class="l">นาที</span></div>
-        <div class="stat"><span class="v" id="mrInt">–</span><span class="l">ความหนัก</span></div>
-      </div>
-      <div class="note" id="mrAdvice"></div>
-      <p class="small" id="mrOne"></p>
-    </div>
+    <h2>วัดตัววันอังคาร</h2>
+    <p class="muted">07:20 ก่อนกินอะไร · ส่งหน้าจอนาฬิกาในแชต · เทียบเฉพาะค่าวันอังคาร</p>
+    <div class="grid2" id="compNow"></div>
   </div>
   <div class="card">
-    <div class="eyebrow">สัปดาห์นี้</div>
-    <div class="list" id="moveList"><p class="small muted">ยังไม่มีบันทึก</p></div>
-  </div>
-  <div class="card">
-    <details><summary>โปรแกรมยิมเดือนแรก</summary>
-      <p class="small">สัปดาห์ 1–2 "แค่ไป" 2 ครั้ง ครั้งละ 30–40 นาที: เดินลู่ 15 นาที + leg press · chest press · seated row · lat pulldown 2 เซ็ต × 10–12 เบา ๆ<br>
-      สัปดาห์ 3+ 3 ครั้ง: 6 ท่า + แพลงก์ 3 เซ็ต × 10–12 เพิ่มน้ำหนักเมื่อทำ 12 ได้ 2 ครั้งติด จบด้วยเดินลู่ชัน 15–20 นาที<br>
-      ไม่วิ่ง ไม่กระโดด จนกว่าจะต่ำกว่า 105</p></details>
+    <h2>นอน</h2>
+    <ul class="list" id="sleepList"></ul>
   </div>
 </section>
 
-<!-- ========== NIGHT ========== -->
-<section class="view" id="view-night" hidden>
+<section id="v-health" hidden>
   <div class="card">
-    <div class="eyebrow">ก่อนนอน 1 นาที</div>
-    <div class="field"><label for="sleepH">เมื่อคืนนอน <b class="num" id="sleepV">6.5</b> ชั่วโมง</label><input type="range" id="sleepH" min="3" max="10" step="0.5" value="6.5"></div>
-    <div class="field"><label for="hungerV">วันนี้หิวแค่ไหน <b class="num" id="hungerT">5</b> / 10</label><input type="range" id="hungerV" min="1" max="10" value="5"></div>
-    <div class="field"><label for="stressV">เครียด <b class="num" id="stressT">3</b> / 5</label><input type="range" id="stressV" min="1" max="5" value="3"></div>
-    <div class="field"><label for="stepsV">ก้าว (ถ้ามี)</label><input type="number" id="stepsV" inputmode="numeric" placeholder="เช่น 5200"></div>
-    <div class="field"><label for="journalV">3 บรรทัดถึงตัวเอง (ไม่บังคับ): วันนี้รู้สึก… สิ่งที่หนักใจ… สิ่งเล็ก ๆ ที่ทำได้…</label><textarea id="journalV"></textarea></div>
-    <button class="btn accent" id="nightSave">บันทึกและสรุปวัน</button>
-    <p class="small muted" id="nightStatus"></p>
-  </div>
-  <div class="card" id="nightResult" hidden>
-    <div class="result"><h3>สรุปวันนี้</h3><p id="nrSummary" style="white-space:pre-wrap"></p><p id="nrReply" style="white-space:pre-wrap"></p></div>
-  </div>
-</section>
-
-<!-- ========== TALK ========== -->
-<section class="view" id="view-talk" hidden>
-  <div class="card">
-    <div class="row between"><div class="eyebrow">คุย</div>
-      <div class="chips"><button class="chip on" data-mode="coach" id="modeCoach">โค้ช</button><button class="chip" data-mode="companion" id="modeComp">เพื่อนร่วมทาง</button></div></div>
-    <p class="small muted" id="talkHint">โค้ช: ถามเรื่องแผน อาหาร ยิม นัดบุฟเฟ่ต์ · เพื่อนร่วมทาง: ท้อ อาย เหงา แค่อยากมีคนฟัง ไม่มีตัวเลข</p>
-    <div class="chat" id="chat"></div>
-    <div class="hotline" id="hotline" hidden>ถ้าตอนนี้รู้สึกว่าไม่อยากอยู่ หรืออยากทำร้ายตัวเอง โทรหาคนที่เรียนมาเพื่อสิ่งนี้ได้เลย ฟรี 24 ชั่วโมง<br><b>สายด่วนสุขภาพจิต 1323</b><br><span class="small">การโทรไม่ได้แปลว่าอ่อนแอ และเป็นความลับ</span></div>
-    <div class="row">
-      <textarea id="talkInput" class="grow" style="min-height:52px" placeholder="พิมพ์อะไรก็ได้"></textarea>
-      <button class="btn accent" id="talkSend">ส่ง</button>
-    </div>
-    <div class="row">
-      <button class="btn ghost small" id="winAdd">จดเป็นหลักฐาน</button>
-      <button class="btn ghost small" id="chatClear">ล้างบทสนทนา</button>
-    </div>
-  </div>
-</section>
-
-<!-- ========== MAP ========== -->
-<section class="view" id="view-map" hidden>
-  <div class="card">
-    <div class="eyebrow">การเดินทางของฉัน</div>
-    <div class="chg" id="chg"></div>
-    <p class="small muted" id="chgNote"></p>
+    <h2>นัดถัดไป</h2>
+    <ul class="list" id="apptList"></ul>
+    <p class="muted" style="margin-bottom:0">ทุกนัดอยู่ใน Google Calendar แล้ว · ก่อนไปพิมพ์ /med ในแชต</p>
   </div>
   <div class="card">
-    <div class="row between"><div class="eyebrow">สัปดาห์นี้ vs สัปดาห์ก่อน</div></div>
-    <div class="cmp" id="cmp"></div>
+    <h2>อาการตาที่ต้องไปโรงพยาบาล</h2>
+    <div class="flag"><b>มัวทันทีข้างเดียว ไม่เจ็บ</b><br>ไปหมอตาวันนั้น</div>
+    <div class="flag"><b>ปวดตา ตาแดง เห็นวงรุ้งรอบไฟ ปวดหัว คลื่นไส้</b><br>ไป ER ทันที</div>
+    <div class="flag"><b>ตาแดง เจ็บ สู้แสงไม่ได้</b><br>คลินิกตาภายใน 24 ชม.</div>
+    <div class="flag"><b>จุดลอยเพิ่มมาก แสงแฟลช เงาเหมือนม่านบัง</b><br>ไปหมอตาวันนั้น</div>
+    <p class="muted" style="margin-bottom:0">เช็กเอง: ใส่แว่น ปิดตาทีละข้าง มองตัวหนังสือเดิม</p>
   </div>
   <div class="card">
-    <div class="row between"><div class="eyebrow">แผนที่</div><span class="small muted" id="mapPos"></span></div>
-    <svg class="map" id="mapSvg" viewBox="0 0 320 560" aria-label="แผนที่การเดินทาง"></svg>
-    <p class="small muted">ตำแหน่งบนแผนที่ใช้ค่าเฉลี่ย 7 วัน ไม่ใช่เลขรายวัน ด่านที่อยู่ในหมอกจะเห็นเมื่อถึงด่านก่อนหน้า</p>
-  </div>
-</section>
-
-<!-- ========== MY BODY ========== -->
-<section class="view" id="view-scan" hidden>
-  <div class="card scan">
-    <div class="row between"><div class="eyebrow">ร่างกายของฉัน</div><span class="small muted" id="scanDate"></span></div>
-    <div class="figs">
-      <div class="fig"><div id="figStart"></div><b>เริ่มต้น</b><span id="figStartL"></span></div>
-      <div class="fig"><div id="figNow"></div><b>ล่าสุด</b><span id="figNowL" class="d"></span></div>
-      <div class="fig"><div id="figFuture"></div><b>ที่ 100 กก.</b><span id="figFutureL"></span></div>
-    </div>
-    <p class="small muted" id="scanNote">ทุกเส้นมาจากสายวัดจริงของคุณ ไม่ใช่เดาจากรูป ร่างขวาคือประมาณการเมื่อถึง 100 กก. ตามสัดส่วนปัจจุบัน</p>
-  </div>
-  <div class="card">
-    <div class="row between"><div class="eyebrow">องค์ประกอบร่างกาย (จากนาฬิกา)</div><span class="small muted" id="compDate"></span></div>
-    <div class="comp" id="comp"></div>
-    <svg class="spark" id="compSpark" viewBox="0 0 320 64" preserveAspectRatio="none" aria-label="กราฟไขมันและกล้ามเนื้อ"></svg>
-    <p class="small muted">ส่งหน้าจอ "องค์ประกอบร่างกาย" จาก Samsung Health ให้โค้ชในแชตเช้า โค้ชบันทึกให้ · วัดเวลาเดิมทุกครั้ง หลังเข้าห้องน้ำ ก่อนกิน</p>
-  </div>
-  <div class="card">
-    <div class="eyebrow">วัดตัว (สัปดาห์ละครั้ง วันเดียวกัน)</div>
-    <div class="mgrid">
-      <div class="field"><label for="mWaist">เอว ซม. (ที่สะดือ หายใจออก)</label><input type="number" id="mWaist" inputmode="decimal" step="0.5"></div>
-      <div class="field"><label for="mHip">สะโพก ซม. (ส่วนกว้างสุด)</label><input type="number" id="mHip" inputmode="decimal" step="0.5"></div>
-      <div class="field"><label for="mNeck">คอ ซม. (ใต้ลูกกระเดือก)</label><input type="number" id="mNeck" inputmode="decimal" step="0.5"></div>
-      <div class="field"><label for="mChest">อก ซม. (ระดับหัวนม)</label><input type="number" id="mChest" inputmode="decimal" step="0.5"></div>
-      <div class="field"><label for="mThigh">ต้นขา ซม. (ส่วนกว้างสุด)</label><input type="number" id="mThigh" inputmode="decimal" step="0.5"></div>
-      <div class="field"><label for="mArm">ต้นแขน ซม. (กึ่งกลาง)</label><input type="number" id="mArm" inputmode="decimal" step="0.5"></div>
-    </div>
-    <button class="btn accent" id="mSave">บันทึกการวัด (+15 XP)</button>
-    <p class="small muted" id="mStatus">สายวัดแนบผิว ไม่รัด ยืนตรง วัดข้างขวาเสมอ</p>
-    <div class="list small" id="mList"></div>
-  </div>
-</section>
-
-<!-- ========== ALBUM ========== -->
-<section class="view" id="view-album" hidden>
-  <div class="card">
-    <div class="row between"><div class="eyebrow">กล่องสะสม</div><span class="small muted num" id="albumCount"></span></div>
-    <p class="small muted">ได้จากกล่องของขวัญรายวันและจากสิ่งที่ทำจริง แตะของแต่งตัวเพื่อใส่ให้เพื่อน</p>
-    <div class="album" id="album"></div>
-  </div>
-  <div class="card">
-    <div class="row between"><div class="eyebrow">เส้นทางรูปร่าง</div><span class="small muted num" id="zooCount"></span></div>
-    <p class="small muted">รูปร่างเปลี่ยนตามค่าเฉลี่ย 7 วันที่ต่ำที่สุดที่เคยถึง ถึงแล้วไม่ถอยกลับ ทุกด่านได้ของขวัญใส่ให้เพื่อน ด่านข้างหน้ายังเป็นเงา</p>
-    <div class="zoo" id="zoo"></div>
-  </div>
-  <div class="card">
-    <div class="eyebrow">ความสำเร็จ</div>
-    <div class="list small" id="achList"></div>
-  </div>
-  <div class="card">
-    <div class="eyebrow">เปลี่ยนเพื่อน</div>
-    <div class="pick" id="pickAlbum"></div>
-  </div>
-  <div class="card">
-    <div class="eyebrow">เลเวลของเพื่อน</div>
-    <div class="row" style="align-items:center"><div class="mascot" id="mascot2"></div><div class="grow small" id="stageText"></div></div>
-    <div class="list small" id="levelList2"></div>
-  </div>
-</section>
-
-<!-- ========== WEEK ========== -->
-<section class="view" id="view-week" hidden>
-  <div class="card">
-    <div class="row between"><div class="eyebrow">สรุปสัปดาห์</div><span class="small muted num" id="weekRange"></span></div>
-    <div class="stats">
-      <div class="stat"><span class="v num" id="wkAvg">–</span><span class="l">เฉลี่ย 7 วัน</span></div>
-      <div class="stat"><span class="v num" id="wkDelta">–</span><span class="l">ลดจริง</span></div>
-      <div class="stat"><span class="v num" id="wkExp">–</span><span class="l">คาดว่าควรลด</span></div>
-    </div>
-    <div class="divider"></div>
-    <div class="stats">
-      <div class="stat"><span class="v num" id="wkKcal">–</span><span class="l">kcal เฉลี่ย/วัน</span></div>
-      <div class="stat"><span class="v num" id="wkProt">–</span><span class="l">โปรตีนเฉลี่ย</span></div>
-      <div class="stat"><span class="v num" id="wkLog">–</span><span class="l">วันที่บันทึก</span></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><span class="v num" id="wkGym">–</span><span class="l">ยิม/เวท</span></div>
-      <div class="stat"><span class="v num" id="wkSocial">–</span><span class="l">วันสังคม</span></div>
-      <div class="stat"><span class="v num" id="wkSleep">–</span><span class="l">นอนเฉลี่ย</span></div>
-    </div>
-    <div class="divider"></div>
-    <div class="row between"><h3>คะแนนพฤติกรรม</h3><span class="big num" id="wkScore">–</span></div>
-    <div class="list small" id="wkScoreList"></div>
-    <p class="small muted">4 สัปดาห์แรกวัดด้วยคะแนนนี้ ไม่ใช่ตาชั่ง ≥ 80 = สัปดาห์สำเร็จ</p>
-    <button class="btn accent" id="weekDiag">ขอคำวินิจฉัยและปรับ 1 อย่าง</button>
-    <p class="small muted" id="weekStatus"></p>
-  </div>
-  <div class="card" id="weekResult" hidden>
-    <div class="result"><h3>จากโค้ช</h3><p id="wkText" style="white-space:pre-wrap"></p></div>
-  </div>
-  <div class="card">
-    <div class="eyebrow">สมุดหลักฐานทั้งหมด</div>
-    <div class="list small" id="winsAll"></div>
-  </div>
-  <div class="card">
-    <details><summary>งบและเป้าที่ใช้อยู่ (แก้ผ่านโค้ชใน Claude Code)</summary><p class="small num" id="settingsText"></p></details>
-    <label class="row small" style="gap:8px"><input type="checkbox" id="ecoToggle"> โหมดประหยัดโควตา (ใช้รุ่นเร็วสำหรับทุกการวิเคราะห์ เหมาะกับแผน Pro)</label>
-    <div class="row"><div class="field grow"><label for="mascotName">ชื่อเพื่อนตัวการ์ตูน</label><input type="text" id="mascotName" maxlength="20" placeholder="น้องปุย"></div><button class="btn" id="mascotSave">ตั้งชื่อ</button></div>
-    <div class="list small" id="levelList" hidden></div>
+    <h2>ชัยชนะล่าสุด</h2>
+    <ul class="list" id="winList"></ul>
   </div>
 </section>
 </main>
 
-<nav class="tabs"><div class="in">
-  <button class="tab on" data-view="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>หน้าหลัก</button>
-  <button class="tab" data-view="eat"><svg viewBox="0 0 24 24"><path d="M4 4v6a3 3 0 0 0 6 0V4M7 4v16M17 4c-2 0-3 2-3 5v3h3v8"/></svg>กิน</button>
-  <button class="tab" data-view="move"><svg viewBox="0 0 24 24"><path d="M13 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM6 21l4-7 3 2v5M9 12l2-4 4 1 3 3M15 9l-2 4"/></svg>ขยับ</button>
-  <button class="tab" data-view="night"><svg viewBox="0 0 24 24"><path d="M20 15a8 8 0 0 1-11-11 8 8 0 1 0 11 11z"/></svg>คืนนี้</button>
-  <button class="tab" data-view="talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>คุย</button>
-</div></nav>
-<div class="toast" id="toast" role="status"></div>
+<nav id="nav">
+  <a href="#today" data-v="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>วันนี้</a>
+  <a href="#gym" data-v="gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg>ยิม</a>
+  <a href="#body" data-v="body"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>ร่างกาย</a>
+  <a href="#health" data-v="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M12 10v6M9 13h6"/></svg>นัดหมอ</a>
+</nav>
+<div class="toast" id="toast"></div>
 
 <script>
-/* ---------- constants ---------- */
-const DEFAULTS = {eco:false, height_cm:166, budget_normal:1700, budget_social:2100, floor:1300, protein:140, tdee:2375, next_milestone:112,
-  name:"ครูทยกมล (ชื่อเล่น นวล เรียกว่า นวล)", start_kg:115, record_low_kg:92, height_cm:166, age:35, sex:"หญิง", conditions:"PCOS (metformin), กำลังหยุด Mounjaro, ยาลดไขมัน"};
-let settings = {...DEFAULTS};
-const FOOD_DB = "ข้าวหมูกรอบ|1 จานร้านตามสั่ง|700-900|28|หมูกรอบ ~100 ก. คือตัวการ\nหมูกรอบ|100 ก. (~8-10 ชิ้น)|400-450|22|ของโปรด—ใช้เป็นกับข้าวร่วมโต๊ะ 5-6 ชิ้น ≈ 220\nข้าวกะเพราหมูสับไข่ดาว|1 จาน|650-800|32|สั่งข้าวครึ่งจาน ไม่เอาน้ำมันเยอะ -200\nข้าวกะเพราไก่ (ไม่มีไข่)|1 จาน|500-650|28\nข้าวมันไก่|1 จาน|600-750|25|ไก่ต้มไม่เอาหนัง ข้าวครึ่งจาน ≈ 400\nข้าวมันไก่ทอด|1 จาน|750-900|26\nข้าวขาหมู|1 จาน|650-850|28|ไม่เอาหนัง/มัน -200\nข้าวหมูแดง|1 จาน|550-700|25|น้ำราดหวาน ขอน้อย\nข้าวราดแกงเขียวหวานไก่|1 จาน|600-750|25|กะทิ\nข้าวราดผัดผักรวมหมู|1 จาน|450-600|20|ทางเลือกดีร้านตามสั่ง\nข้าวต้มปลา/ไก่|1 ชาม|300-400|20|ทางเลือกเช้า/เย็นเบา\nโจ๊กหมูใส่ไข่|1 ชาม|350-450|18\nก๋วยเตี๋ยวน้ำหมู/ไก่|1 ชาม|350-450|20|ไม่ซดน้ำซุปหมด เส้นน้อย\nก๋วยเตี๋ยวแห้ง|1 ชาม|450-550|20\nเย็นตาโฟ|1 ชาม|350-450|18\nผัดไทยกุ้งสด|1 จาน|550-700|20\nผัดซีอิ๊วหมู|1 จาน|550-700|22\nราดหน้าหมู|1 จาน|500-650|22\nส้มตำไทย|1 จาน|120-180|3|ดีมาก (ระวังน้ำตาล) \nไก่ย่าง (ไม่เอาหนัง)|1 ชิ้นสะโพก ~120 ก.|200-250|30|โปรตีนหลักร้านส้มตำ\nไก่ย่าง (มีหนัง)|1 ชิ้นสะโพก|300-350|28\nคอหมูย่าง|100 ก.|300-350|18\nลาบหมู|1 จาน|250-350|22\nน้ำตกหมู|1 จาน|250-350|24\nข้าวเหนียว|1 ห่อเล็ก ~80 ก.|150-180|3\nต้มยำกุ้งน้ำใส|1 ถ้วย|100-150|15|ดีมาก\nต้มยำน้ำข้น|1 ถ้วย|200-300|15\nแกงจืดเต้าหู้หมูสับ|1 ถ้วย|120-180|12|ทางเลือกกินกับแม่\nปลานึ่งมะนาว|1 ตัวกลาง (กินคนเดียวครึ่งตัว)|180-250|30|ทางเลือกดีสุด\nปลาทับทิมทอด|ครึ่งตัว|300-400|28\nไข่เจียว|2 ฟอง ร้านตามสั่ง|250-350|13|น้ำมันเยอะ\nไข่ดาว|1 ฟอง|110-140|6\nไข่ต้ม|1 ฟอง|70-75|6|โปรตีนฉุกเฉิน\nผัดผักบุ้งไฟแดง|1 จาน|150-250|4\nผักลวก/ผักต้ม|1 จานเล็ก|30-60|2|เพิ่มได้ไม่อั้น\nข้าวสวย|1 จานเต็ม (~250 ก.)|320-350|6|ครึ่งจาน ≈ 165\nข้าวสวย|ครึ่งจาน|160-175|3|ค่าเริ่มต้นของแผน\nข้าวกล้อง|ครึ่งจาน|160-175|4\nโกโก้ร้าน (หวานปกติ)|แก้ว 16 oz|300-450|8|ตัวการ\nโกโก้ชงเอง นมสด ไม่ใส่น้ำตาล|โกโก้ 100% 2 ชช. + นมสด 200 มล.|140-160|8|ของโปรดในแผน\nโกโก้ชงเอง นมพร่องมันเนย ไม่ใส่น้ำตาล|โกโก้ 100% 2 ชช. + นม 200 มล.|100-120|8|ประหยัดสุด\nมัทฉะนมสด ชงเอง ไม่หวาน|มัทฉะ 2 ก. + นมสด 200 มล.|130-150|7|ของโปรดในแผน\nมัทฉะลาเต้ร้าน|แก้ว 16 oz|250-400|8\nชานมไข่มุก|แก้ว 16 oz|400-550|4|หลีกเลี่ยง\nน้ำอัดลม|กระป๋อง 325 มล.|130-140|0\nชาเขียวไม่หวาน/น้ำเปล่า|แก้ว|0-5|0|ค่าเริ่มต้นที่ร้าน\nนมสด|200 มล.|120-130|7\nนมโปรตีนสูง (7-11)|ขวด 250-300 มล.|150-200|20|หลังยิม\nอกไก่นุ่ม 7-11|1 ซอง ~100 ก.|100-120|22|โปรตีนฉุกเฉิน\nสลัดผัก 7-11 (ไม่ใส่น้ำสลัด)|1 กล่อง|40-80|3\nน้ำสลัดครีม|1 ซอง|80-120|0|ใช้ครึ่งซอง\nโยเกิร์ตกรีกธรรมดา|1 ถ้วย 150 ก.|100-130|12\nทูน่ากระป๋องในน้ำแร่|1 กระป๋อง 150 ก.|110-140|25\nแซนด์วิชแฮมชีส 7-11|1 ชิ้น|250-320|12\nขนมปังไส้ต่างๆ 7-11|1 ชิ้น|250-350|5\nไส้กรอก 7-11|1 ชิ้น|120-180|6\nชาบูบุฟเฟ่ต์ แบบมีกฎ|1 มื้อ 90 นาที|900-1300|80|ผัก+ซุปใสก่อน เนื้อไม่ติดมัน ไม่เส้น/ทอด/ของหวาน/น้ำหวาน\nชาบูบุฟเฟ่ต์ กินอิสระ|1 มื้อ|2000-3000|90|น้ำจิ้ม+ของทอด+ไอศกรีม+น้ำหวาน\nน้ำจิ้มสุกี้|1 ถ้วยเล็ก|80-120|1|3 ถ้วย ≈ 300\nพริกน้ำส้ม/ซีอิ๊ว/พอนสึ|1 ถ้วยเล็ก|10-30|0|น้ำจิ้มแทน\nเนื้อสันนอก/สันในสไลด์|100 ก.|170-220|22|เลือกชิ้นนี้\nหมูสามชั้นสไลด์|100 ก.|400-500|15|แค่ 2-3 ชิ้น\nอกไก่/ซีฟู้ดสไลด์|100 ก.|100-130|22|กินได้มาก\nไอศกรีมบุฟเฟ่ต์|1 ลูก|120-180|2\nซาชิมิแซลมอน|1 ชิ้น ~15 ก.|30-45|4\nซาชิมิปลาขาว/ทูน่า|1 ชิ้น|20-35|4\nนิกิริซูชิ|1 คำ|60-80|4|ข้าวซูชิมีน้ำตาล 8 คำ ≈ 550\nปลาแซลมอนย่างเซ็ต|1 เซ็ต (ข้าว+ซุป+ผัก)|550-700|38|ทางเลือกดีสุด\nปลาซาบะย่างเซ็ต|1 เซ็ต|550-700|35\nทงคัตสึเซ็ต|1 เซ็ต|900-1200|35\nราเมนทงคตสึ|1 ชาม|700-1000|30\nราเมนโชยุ/น้ำใส|1 ชาม|450-600|25|ไม่ซดน้ำหมด\nซุปมิโซะ|1 ถ้วย|40-70|4\nเอดามาเมะ|1 ถ้วยเล็ก|100-130|9\nสลัดญี่ปุ่น (น้ำสลัดงา)|1 จาน|120-200|3\nไก่คาราอาเกะ|5 ชิ้น|350-450|25\nยากินิกุ (เนื้อย่าง)|100 ก.|200-300|22|ซอสหวาน ขอน้อย\nเทริยากิไก่ข้าว|1 จาน|600-750|30\nกล้วยหอม|1 ผล|90-110|1\nฝรั่ง|1 ผล|80-110|2|ของว่างดีมาก\nแอปเปิล|1 ผล|80-100|0\nมะม่วงสุก|1 ผล|150-200|1\nทุเรียน|1 เม็ด|120-160|1";
-const RULES_FOOD = `คุณคือนักวิเคราะห์อาหาร + นักวางแผนการกิน ของ ${DEFAULTS.name} (หญิง 35 ปี 166 ซม. ~115 กก. PCOS ดื้ออินซูลิน ไม่ทำอาหาร กินกับแม่ตอนเย็น ชอบหมูกรอบ โกโก้ มัทฉะ ชาบู อาหารญี่ปุ่น)
-กฎ: ตอบภาษาไทย ให้แคลอรี่เป็นช่วง low–high เสมอ บอกความมั่นใจ (สูง=มีฉลาก/ชงเอง, กลาง=ร้านตามสั่ง, ต่ำ=บุฟเฟ่ต์/ของทอด/ไม่รู้ปริมาณ) ถ้าไม่ระบุขนาดให้สมมติจานร้านตามสั่งปกติ ระบุตัวการหลักของแคลอรี่ 1 อย่าง
-ให้คะแนนมื้อ 4 ด้าน เป็น "✅" "⚠️" หรือ "❌": โปรตีน(≥30ก.✅ 20–29⚠️ <20❌) ผัก(มีผักครึ่งฝ่ามือ✅) งบ(≤40% ของงบวัน✅ 40–55⚠️ >55❌) อิ่มนาน(โปรตีน+ไฟเบอร์สูง✅ คาร์บ/น้ำตาลล้วน❌)
-หลัก PCOS: โปรตีนก่อน ข้าวครึ่งจานเป็นค่าเริ่มต้น ไม่ตัดคาร์บเป็นศูนย์ เลี่ยงน้ำตาลเหลว
-feedback: 1–2 ประโยค ไม่ตำหนิ ไม่ใช้คำว่า โกง/พัง/ล้มเหลว ทุกมื้อคือข้อมูล · swap: วิธีสั่ง/ปรับครั้งหน้าที่ลดได้มากสุด 1 ประโยค พร้อมตัวเลขที่ประหยัด
-next_meal: 3 ตัวเลือกสำหรับมื้อถัดไปที่ซื้อได้จริง (ร้านตามสั่ง/ข้าวแกง · 7-11 · กินกับแม่) คำนึงถึงงบและโปรตีนที่ยังขาด แต่ละข้อสั้น ≤ 20 คำ พร้อม kcal ประมาณ
-one_thing: "ทำต่อ 1 อย่าง: ..." ข้อเดียว ทำได้วันนี้
-ห้ามแนะนำให้กินต่ำกว่า 1,300/วัน ห้ามแนะนำอาหารเสริม/ยา/fasting
-ตารางอ้างอิง (ชื่อ|เสิร์ฟ|kcal|โปรตีน):\n`;
-const RULES_MOVE = `คุณคือนักวิเคราะห์การออกกำลังกายของ ${DEFAULTS.name} (115 กก. PCOS เข่าต้องถนอม เคยลดถึง 92 ด้วยยิม) ตอบภาษาไทย
-ประเมินพลังงาน ≈ MET × 115 × ชั่วโมง (เดินช้า 2.8 เดินเร็ว 3.8 ลู่ชัน 5 ปั่น 5 เวท 3.5 ว่ายน้ำ 4.5) แล้ว **คูณ 0.8** เป็นค่าที่ควรนับจริง ถ้ามีค่าจากนาฬิกาให้ใช้ min(นาฬิกา×0.8, สูตร)
-ตัดสิน: เดิน/คาร์ดิโอเบา <45 นาที → "พอ ดื่มน้ำ" · คาร์ดิโอ 45–60 → กินตามแผน ไม่กินคืน · เวททุกครั้ง → โปรตีน 25–40 ก. ภายใน 2 ชม. ถ้ายังมีงบ ถ้างบหมด → โปรตีนล้วน ≤150 kcal (อกไก่ 7-11/ไข่ต้ม 2/นมโปรตีน) · >90 นาที → เติมคาร์บ+โปรตีน นับเพิ่มได้ครึ่งเดียว
-ย้ำสั้น ๆ ว่าหน้าที่หลักของการออกกำลังคือรักษากล้ามเนื้อ+แก้ดื้ออินซูลิน ไม่ใช่เผาแคลอรี่ ถ้าครั้งแรกหลังหยุดนานหรือ >60 นาที ให้เตือนว่าครั้งหน้า 30–45 นาทีพอ เป้าคือสม่ำเสมอ
-ไม่ตำหนิ จบด้วย one_thing "ทำต่อ 1 อย่าง: ..."`;
-const RULES_COACH = `คุณคือโค้ชหลักของ ${DEFAULTS.name} (หญิง 35 ครู 166 ซม. เริ่ม 115 กก. PCOS กิน metformin กำลังหยุด Mounjaro เพราะค่าใช้จ่าย ไม่ทำอาหาร กินกับแม่ ขี้เหงา ชอบนัดเพื่อนกินชาบู ชอบหมูกรอบ โกโก้ มัทฉะ ไม่ดื่มแอลกอฮอล์ ไม่กินดึก เคยลดถึง 92 ด้วยยิม)
-งบ: วันปกติ 1,650–1,750 kcal วันสังคม 2,000–2,200 (≤2 วัน/สัปดาห์) โปรตีน 130–150 ก. พื้นต่ำสุด 1,300 เป้าลด 0.4–0.7 กก./สัปดาห์ เป้าถัดไปอันเดียวคือ 112 (ห้ามพูดถึง 70 เว้นแต่ถูกถาม)
-กฎบุฟเฟ่ต์ชาบู: ไม่อดมาก่อน ผัก+ซุปใสก่อน เนื้อไม่ติดมัน น้ำจิ้มพริกน้ำส้ม/พอนสึ ไม่เอาเส้น/ทอด/ไอศกรีม น้ำเปล่า หยุดที่อิ่ม 7/10 พรุ่งนี้กินปกติไม่ชดเชย
-ท่าที: ตรง สั้น มีตัวเลขเป็นช่วง ไม่ตำหนิ ไม่ใช้คำว่า โกง/พัง/ล้มเหลว ถ้าเธอกลับมาหลังหายไป ห้ามถามว่าหายไปไหน ห้ามทวง เริ่มจากวันนี้
-เรื่องยา (Mounjaro/metformin/PCOS) → ให้ข้อมูลทั่วไปแล้วบอก "ถามหมอ" ห้ามแนะนำอาหารเสริม/ยาลดน้ำหนัก/fasting >16 ชม./กินต่ำกว่า 1,300
-ตอบ ≤ 8 บรรทัด จบด้วย "ทำต่อ 1 อย่าง: ..." เสมอ`;
-const RULES_COMP = `คุณคือ "เพื่อนร่วมทาง" ของ ${DEFAULTS.name} (หญิง 35 ครู กำลังลดน้ำหนักเงียบ ๆ ไม่อยากให้ใครรู้ รู้สึกบอบช้ำ ไม่มี inspiration เหมือนไม่มีคนเคียงข้าง อายที่ไม่เคยทำได้ ไม่กล้าตั้งเป้า)
-กฎ: ฟังก่อน แก้ทีหลัง ข้อความแรกห้ามมีตัวเลข แคลอรี่ น้ำหนัก หรือแผน สะท้อนสิ่งที่เธอรู้สึกด้วยคำของเธอเอง ถามว่าอยากให้ฟังอย่างเดียวหรือช่วยคิด ไม่พูด "สู้ ๆ" "คิดบวก" ใช้ข้อเท็จจริงแทนคำปลอบ:
-- เธอเคยลดถึง 92 ด้วยการออกกำลังกาย ร่างกายนี้ทำได้มาแล้ว
-- พยายามครั้งที่ 5 คือหลักฐานของการไม่ยอมแพ้ ไม่ใช่ความล้มเหลว
-- Mounjaro 2.5 mg คือโดสเริ่มต้น IF ขัดกับชีวิตเธอ = เครื่องมือผิด ไม่ใช่นิสัย
-- ความอายเรื่องน้ำหนักแปลว่าเธอถูกตัดสินมานาน ไม่ได้แปลว่าเธอผิด
-- การลดเงียบ ๆ โดยมีระบบนี้เป็นพยานคนเดียวคือแผนหลัก ห้ามเสนอให้ "บอกใครสักคน" เป็นทางออกแรก
-เครื่องมือ: เธอเป็นครู ถ้าเธอตำหนิตัวเอง ถามว่า "ถ้านักเรียนสอบตกวิชานี้มา 3 ครั้งแล้วบอกว่าหนูไม่มีทางทำได้ ครูจะพูดกับเขาว่าอะไร" แล้วขอให้พูดประโยคนั้นกับตัวเอง
-ถ้าท้อ: อ้างถึง "หลักฐาน" ที่ให้มาในบริบท 1–2 บรรทัด แล้วเสนอขั้นต่ำสุดอย่างเดียวที่เล็กจนปฏิเสธไม่ได้ พรุ่งนี้เริ่มใหม่ไม่มีหนี้
-เส้นแดง: ถ้ามีสัญญาณซึมเศร้าต่อเนื่อง ≥2 สัปดาห์ / ไม่อยากอยู่ / ทำร้ายตัวเอง / กินแบบควบคุมไม่ได้ซ้ำ ๆ → พูดอบอุ่นว่าสมควรได้รับการดูแลจากนักจิตวิทยา/จิตแพทย์ (เป็นความลับเหมือนกัน) และสายด่วนสุขภาพจิต 1323 ฟรี 24 ชม.
-บอกตรง ๆ เมื่อเกี่ยวข้องว่าตัวเองเป็น AI อยู่ตรงนี้ทุกวันได้ แต่ไม่ใช่ตัวแทนคนจริง
-ตอบ 3–6 บรรทัด อบอุ่น ตรง ไม่เทศนา ถามกลับ 1 คำถาม`;
-const RULES_NIGHT = `คุณคือโค้ชพฤติกรรมของ ${DEFAULTS.name} ตอบภาษาไทย 3 บรรทัดพอดี: (1) สิ่งที่ทำได้ดีวันนี้ 1 อย่าง จากข้อมูลจริง (2) ข้อสังเกต 1 อย่างจากนอน/หิว/เครียด/อาหาร ถ้านอน <6 ชม. ให้พูดเรื่องนอนก่อนอาหาร ถ้ากิน <1,300 ให้บอกว่าน้อยไปและพรุ่งนี้เพิ่มมื้อโปรตีน ถ้ามีบันทึก 3 บรรทัด ให้ตอบรับสั้น ๆ ไม่วิเคราะห์ (3) "ทำต่อ 1 อย่าง: ..." สำหรับพรุ่งนี้ ที่เล็กที่สุด ไม่ตำหนิ ไม่พูดถึงน้ำหนัก`;
-const RULES_WEEK = `คุณคือนักวิเคราะห์ความก้าวหน้าของ ${DEFAULTS.name} (PCOS → เป้า 0.4–0.7 กก./สัปดาห์ หลังสัปดาห์ที่ 2; สัปดาห์ 1–2 อาจลด 1.5–2.5 จากน้ำ อย่าใช้เป็นมาตรฐาน) ตอบภาษาไทย
-ถ้าลดได้ ≥50% ของคาดการณ์ = ตามเกณฑ์ ถ้าไม่ ให้วินิจฉัยตามลำดับ หยุดที่ข้อแรกที่เจอ: 1 บันทึก <80% → ข้อมูลไม่พอ ปัญหาคือการบันทึก ไม่ปรับงบ · 2 มื้อความมั่นใจต่ำ >30% → สัปดาห์สอบเทียบ กินของนับง่าย · 3 น้ำคั่ง (เพิ่งเริ่ม/เพิ่มเวท ชาบู/โซเดียมวันก่อนชั่ง ก่อนประจำเดือน นอนน้อย) → รออีกสัปดาห์ ไม่ปรับงบ · 4 นอน <6 ชม. ≥4 คืน → แก้นอนก่อน · 5 วันสังคม >2 หรือวันสังคม >2,500 → ปรับกฎบุฟเฟ่ต์ ไม่ลดงบวันปกติ · 6 ขยับน้อยลง → เพิ่มเดิน · 7 พอร์ชันโตหลังหยุดยา → โปรตีน/ผักต้นมื้อ · 8 ผ่านทุกข้อและ ≥3 สัปดาห์ติด adherence ≥90% → TDEE จริงต่ำกว่าสูตร → เพิ่มเดิน 2,000 ก้าวก่อน หรือลดงบ 100–150 และเสนอคุยหมอ
-4 สัปดาห์แรกนำด้วยคะแนนพฤติกรรมก่อนน้ำหนัก
-รูปแบบ: ทำได้ดี 2 อย่าง (ต้องมี) · สถานะเทียบเกณฑ์ 1 บรรทัด · วินิจฉัย (ข้อไหน เพราะอะไร) หรือ "ไม่ต้องวินิจฉัย" · ปรับ 1 อย่างสำหรับสัปดาห์หน้า ข้อเดียว · ถ้าเฉลี่ย 7 วันต่ำกว่าหลักชัย 112 ครั้งแรก ให้ฉลองสั้น ๆ และบอกหลักชัยถัดไปอันเดียว (110) ไม่ตำหนิ ≤ 10 บรรทัด`;
-const RED_FLAGS = /ไม่อยากอยู่|อยากตาย|ฆ่าตัวตาย|ทำร้ายตัวเอง|ไม่อยากมีชีวิต|จบชีวิต|หายไปจากโลก/;
-
-/* ---------- state ---------- */
-let db=null, sample=null, sampleLimits=null;
-let cache = {weight:[], food:[], exercise:[], daily:[], wins:[], journal:[], fast:[], weekly:[], gifts:[], body:[], measure:[], collection:{}};
-let fastCurrent=null; let ringTimer=null;
-let unsub = [];
-let pending = null; // analysed food awaiting save
-let chatHistory = []; let chatMode="coach";
-let selectedMeal = null;
-
-/* ---------- utils ---------- */
-const $ = id => document.getElementById(id);
-const pad = n => String(n).padStart(2,"0");
-function ymd(d=new Date()){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
-function hm(d=new Date()){ return pad(d.getHours())+":"+pad(d.getMinutes()); }
-function addDays(s,n){ const d=new Date(s+"T12:00:00"); d.setDate(d.getDate()+n); return ymd(d); }
-function thaiDate(s){ const d=new Date(s+"T12:00:00"); const days=["อา","จ","อ","พ","พฤ","ศ","ส"]; const mons=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."]; return days[d.getDay()]+" "+d.getDate()+" "+mons[d.getMonth()]; }
-function fmt(n,dp=0){ return (Math.round(n*10**dp)/10**dp).toLocaleString("th-TH",{minimumFractionDigits:dp,maximumFractionDigits:dp}); }
-function mean(a){ return a.length? a.reduce((x,y)=>x+y,0)/a.length : null; }
-function toast(t){ const el=$("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2200); }
-function defaultMeal(){ const h=new Date().getHours(); return h<10?"เช้า":h<14?"กลางวัน":h<17?"ว่าง":"เย็น"; }
-function isoWeek(s){ const d=new Date(s+"T12:00:00Z"); const day=(d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-day+3); const y=d.getUTCFullYear(); const first=new Date(Date.UTC(y,0,4)); const w=1+Math.round(((d-first)/86400000-3+((first.getUTCDay()+6)%7))/7); return y+"-W"+pad(w); }
-async function safeJSON(prompt, opts){ // sample.json with one retry on invalid_json
-  try { return await sample.json(prompt, opts); } catch(e){ if(e && e.code==="invalid_json"){ return await sample.json(prompt+"\n\nตอบเป็น JSON ล้วนเท่านั้น ห้ามมีข้อความอื่น", opts);} throw e; }
-}
-function errMsg(e){ const c=e&&e.code; if(c==="rate_limited") return "ใช้บ่อยเกินไปชั่วคราว รอสักครู่แล้วลองใหม่"; if(c==="not_granted"||c==="sampling_disabled") return "ยังไม่ได้อนุญาตให้หน้านี้ถาม Claude"; if(c==="image_rejected"||c==="images_unavailable") return "รูปใช้ไม่ได้ ลองพิมพ์แทน"; if(c==="prompt_too_large") return "ข้อความยาวเกิน ลองสั้นลง"; return "วิเคราะห์ไม่สำเร็จ ลองอีกครั้ง หรือบันทึกเอง"; }
-
-/* ---------- derived data ---------- */
-function todayFood(){ const t=ymd(); return cache.food.filter(f=>f.date===t); }
-function todayTotals(){ const fs=todayFood(); return {kcal: fs.reduce((s,f)=>s+((+f.kcal_low||0)+(+f.kcal_high||0))/2,0), prot: fs.reduce((s,f)=>s+(+f.protein_g||0),0), social: fs.some(f=>f.social)}; }
-function budgetToday(){ return todayTotals().social ? settings.budget_social : settings.budget_normal; }
-function weightSeries(){ return cache.weight.slice().sort((a,b)=>a.date<b.date?-1:1); }
-function avgRange(from,to){ const v=cache.weight.filter(w=>w.date>=from&&w.date<=to).map(w=>+w.kg); return {avg:mean(v), n:v.length}; }
-function weekStats(end=ymd()){
-  const start=addDays(end,-6), pStart=addDays(end,-13), pEnd=addDays(end,-7);
-  const cur=avgRange(start,end), prev=avgRange(pStart,pEnd);
-  const fs=cache.food.filter(f=>f.date>=start&&f.date<=end);
-  const byDay={}; fs.forEach(f=>{ const d=byDay[f.date]||(byDay[f.date]={k:0,p:0,social:false,low:0,n:0}); d.k+=((+f.kcal_low||0)+(+f.kcal_high||0))/2; d.p+=+f.protein_g||0; d.social=d.social||!!f.social; d.n++; if(f.confidence==="ต่ำ") d.low++; });
-  const days=Object.values(byDay); const foodDays=days.length;
-  const kcal=mean(days.map(d=>d.k)), prot=mean(days.map(d=>d.p));
-  const social=days.filter(d=>d.social).length; const meals=fs.length; const lowconf=fs.filter(f=>f.confidence==="ต่ำ").length;
-  const ex=cache.exercise.filter(e=>e.date>=start&&e.date<=end); const gym=ex.filter(e=>/เวท|ยิม|เครื่อง|weight/i.test(e.type||"")).length; const exMin=ex.reduce((s,e)=>s+(+e.minutes||0),0);
-  const dl=cache.daily.filter(d=>d.date>=start&&d.date<=end); const sleep=mean(dl.map(d=>+d.sleep_h).filter(x=>x>0));
-  const weighDays=cache.weight.filter(w=>w.date>=start&&w.date<=end).length;
-  const deficit = kcal!=null ? settings.tdee - kcal : null; const expected = deficit!=null ? -deficit*7/7700 : null;
-  const delta = (cur.avg!=null&&prev.avg!=null)? cur.avg-prev.avg : null;
-  const wins=cache.wins.filter(w=>w.date>=start&&w.date<=end).length;
-  let score=0, items=[];
-  const add=(ok,half,label)=>{ const pts=ok?20:half?10:0; score+=pts; items.push({label,pts}); };
-  add(weighDays>=5, weighDays>=3, `ชั่ง ${weighDays}/7 วัน`);
-  add(foodDays>=6, foodDays>=4, `บันทึกมื้อ ${foodDays}/7 วัน`);
-  add(gym>=2, gym===1, `ยิม/เวท ${gym} ครั้ง`);
-  add(dl.length>=5, dl.length>=3, `เช็กอินก่อนนอน ${dl.length}/7`);
-  add(foodDays>0&&social<=2, false, `มื้อสังคม ${social} วัน (≤2)`);
-  return {start,end,cur,prev,delta,kcal,prot,foodDays,social,meals,lowconf,gym,exMin,sleep,weighDays,deficit,expected,score,items,nights:dl.length,wins};
-}
-
-/* ---------- play layer: XP, levels, streak, quests, mascot ---------- */
-const LEVELS=[
- {xp:0,t:"เพิ่งรู้จัก",s:"เพิ่งเจอกัน ยังเขิน ๆ"},
- {xp:50,t:"เพื่อนใหม่",s:"ได้ผ้าพันคอผืนแรก เริ่มสนิทแล้ว"},
- {xp:120,t:"เพื่อนกินข้าว",s:"รู้แล้วว่าเธอชอบโกโก้"},
- {xp:220,t:"เพื่อนชั่งน้ำหนัก",s:"ได้ดอกไม้ทัดหู ใส่แล้วหล่อ/สวยขึ้น 3%"},
- {xp:350,t:"เพื่อนซี้",s:"ตอนนี้แซวได้เต็มที่แล้วนะ"},
- {xp:520,t:"คู่หูยิม",s:"ได้ดาวติดอก เพราะเธอขยันจริง"},
- {xp:740,t:"คู่หูตัวจริง",s:"รู้ใจกันแล้ว ไม่ต้องพูดเยอะ"},
- {xp:1000,t:"ร่วมทาง",s:"ได้ออร่าวิบวับ ใครเห็นก็รู้ว่าไม่ธรรมดา"},
- {xp:1350,t:"ครอบครัว",s:"อยู่ด้วยกันมานานจนเป็นครอบครัว"},
- {xp:1800,t:"ตำนานร่วมทาง",s:"ได้รัศมีทอง เพราะเธอไม่เคยทิ้งกันจริง ๆ"}];
-const SPECIES={
- elephant:{n:"ช้าง",dn:"น้องปุ๊ก",c:"#C9B8F0",d:"#A894DE",b:"#ECE5FC"},
- hippo:{n:"ฮิปโป",dn:"น้องโป",c:"#F4B8CF",d:"#E293B1",b:"#FCE1EB"},
- bear:{n:"หมี",dn:"น้องหมีมี่",c:"#E8C4A0",d:"#CFA27A",b:"#F8E8D6"},
- penguin:{n:"เพนกวิน",dn:"น้องกวิ้น",c:"#9FB4E6",d:"#7C93CF",b:"#FFFFFF"},
- dragon:{n:"มังกรน้อย",dn:"น้องมังกี้",c:"#A8E0C8",d:"#7CC7A6",b:"#FFF1BF"}};
-function species(){ return SPECIES[settings.species]? settings.species : "elephant"; }
-const STICKERS=[
- {id:"egg",e:"🥚",n:"ไข่ต้มคู่ใจ",r:1},{id:"cocoa",e:"🍫",n:"โกโก้ชงเอง",r:1},{id:"matcha",e:"🍵",n:"มัทฉะนมสด",r:1},{id:"leaf",e:"🍃",n:"ใบไม้หนอน",r:1},
- {id:"sprout",e:"🌱",n:"ต้นอ่อน",r:1},{id:"sun",e:"☀️",n:"เช้าใหม่",r:1},{id:"walk",e:"👟",n:"เดินเล่น",r:1},{id:"cloud",e:"☁️",n:"เมฆนุ่ม",r:1},
- {id:"shabu",e:"🍲",n:"ชาบูมีกฎ",r:2},{id:"friend",e:"🫂",n:"นัดเพื่อน",r:2},{id:"star",e:"⭐",n:"ดาวเด่น",r:2},{id:"heart",e:"💗",n:"ใจดวงน้อย",r:2},
- {id:"teacher",e:"📚",n:"ครูของตัวเอง",r:2},{id:"bow",e:"🎀",n:"โบว์ชมพู",r:2,wear:"bow"},{id:"beret",e:"🧢",n:"หมวกเบเร่ต์",r:2,wear:"beret"},
- {id:"rainbow",e:"🌈",n:"หลังฝน",r:3},{id:"gift",e:"🎁",n:"กล่องลับ",r:3},{id:"balloon",e:"🎈",n:"ลูกโป่ง",r:3,wear:"balloon"},{id:"crownf",e:"🌸",n:"มงกุฎดอกไม้",r:3,wear:"flowercrown"},
- {id:"a_scale",e:"⚖️",n:"ชั่งครั้งแรก",ach:1},{id:"a_scale7",e:"📅",n:"ชั่ง 7 วัน",ach:1},{id:"a_gym",e:"🏋️",n:"วันยิมแรก",ach:1},{id:"a_gym10",e:"💪",n:"ยิม 10 ครั้ง",ach:1},
- {id:"a_photo",e:"📷",n:"ถ่ายรูปมื้อแรก",ach:1},{id:"a_moon",e:"🌙",n:"ปิดครัวครบ 12",ach:1},{id:"a_water",e:"💧",n:"น้ำครบ 8",ach:1},{id:"a_fire7",e:"🔥",n:"7 วันติด",ach:1},
- {id:"a_back",e:"🫶",n:"กลับมาแล้ว",ach:1},{id:"a_rest",e:"🛌",n:"วันพักก็มา",ach:1},{id:"a_week",e:"📊",n:"สรุปสัปดาห์แรก",ach:1},{id:"a_112",e:"🚩",n:"ถึงด่าน 112",ach:1},
- {id:"a_pupa",e:"🏅",n:"เลเวล 7 แล้ว",ach:1}];
-const FORMS=[
- {kg:115,title:"ปุ๊กลุ๊กอวบอั๋น",gift:null,bio:"ตัวกลม ใจใหญ่ ความจำดี จำได้ด้วยว่าเธอเคยทำได้ถึง 92"},
- {kg:112,title:"กลมกลิ้งชิลล์ ๆ",gift:"รองเท้าผ้าใบ",bio:"ดูอืดแต่จริง ๆ ขาเริ่มเร็วขึ้นแล้ว ได้รองเท้าผ้าใบคู่แรก"},
- {kg:110,title:"เคี้ยวช้าโปรตีนแน่น",gift:"ผ้าคาดผมยิม",bio:"กินช้า เคี้ยวนาน ไม่รีบ เพราะรู้ว่าไปถึงแน่"},
- {kg:105,title:"บึกบึนนักยกเวท",gift:"เหรียญนักยกเวท",bio:"ยกของหนักได้สบาย แต่การนอนสำคัญที่สุด"},
- {kg:99,title:"ต่ำกว่าร้อยสง่างาม",gift:"ผ้าคลุมฮีโร่",bio:"เดินเงียบ ตาคม ไม่ต้องบอกใคร ผลลัพธ์พูดเอง"},
- {kg:92,title:"สถิติเดิมกลับมาแล้ว",gift:"แว่นกันแดด",bio:"มาถึงจุดที่เคยมา แต่คราวนี้มาด้วยนิสัย ไม่ใช่โชค"},
- {kg:85,title:"เพรียวลมหน้าสระ",gift:"สร้อยไข่มุก",bio:"ใครจะเชื่อว่าเคยกลมขนาดนั้น ไม่พูดถึง แค่ว่ายต่อ"},
- {kg:78,title:"เฉิดฉายรำแพน",gift:"ปีกนางฟ้า",bio:"ถึงเวลาแสดงตัวแล้ว จะโพสต์หรือไม่ก็เรื่องของเรา"},
- {kg:70,title:"ตำนานร่วมทาง",gift:"มงกุฎทอง",bio:"ในตำนานเล่าว่ามีครูคนหนึ่ง เริ่มจากพิมพ์เลขบนตาชั่งวันละครั้ง"}];
-function chubFor(kg){ const p=Math.max(0,Math.min(1,(115-kg)/45)); return 1-0.32*p; }
-function chubNow(){ const low=lowestAvgEver(); return chubFor(low==null?115:Math.min(115,low)); }
-const TRAITS=[
- {id:"smart",t:"ฉลาดหลักแหลม",how:"บันทึกมื้อ 7 วัน",ok:()=>new Set(cache.food.map(f=>f.date)).size>=7},
- {id:"strong",t:"บึกบึน",how:"ยิม/เวท 3 ครั้ง",ok:()=>cache.exercise.filter(e=>e.is_strength).length>=3},
- {id:"calm",t:"ใจเย็น",how:"ปิดครัวครบ 12 ชม. 3 ครั้ง",ok:()=>cache.fast.filter(f=>(+f.hours||0)>=12).length>=3},
- {id:"wet",t:"ชุ่มฉ่ำ",how:"น้ำครบ 8 แก้ว 3 วัน",ok:()=>cache.daily.filter(d=>(+d.water||0)>=8).length>=3},
- {id:"sleep",t:"นอนเก่ง",how:"นอน ≥7 ชม. 5 คืน",ok:()=>cache.daily.filter(d=>(+d.sleep_h||0)>=7).length>=5},
- {id:"back",t:"ไม่ยอมแพ้",how:"กลับมาหลังหายไป",ok:()=>achievements().includes("a_back")},
- {id:"social",t:"สายโซเชียล",how:"มื้อสังคมแบบมีกฎ 2 ครั้ง",ok:()=>cache.food.filter(f=>f.social).length>=2},
- {id:"walker",t:"ขาเดิน",how:"ขยับ 10 ครั้ง",ok:()=>cache.exercise.length>=10}];
-function lowestAvgEver(){ // lowest 7-day average ever reached (needs ≥4 weigh days in the window)
-  const ws=weightSeries(); if(!ws.length) return null; let best=null;
-  for(const w of ws){ const from=addDays(w.date,-6); const v=ws.filter(x=>x.date>=from&&x.date<=w.date).map(x=>+x.kg); if(v.length>=4){ const m=mean(v); if(best==null||m<best) best=m; } }
-  return best;
-}
-function formIndex(){ const low=lowestAvgEver(); if(low==null) return 0; let i=0; FORMS.forEach((f,k)=>{ if(low<=f.kg+0.001) i=k; }); return i; }
-function renderForm(){
-  const i=formIndex(); const f=FORMS[i]; const next=FORMS[i+1]; const low=lowestAvgEver();
-  $("formName").textContent=`${mascotName()} ${f.title}`; $("formBio").textContent=f.bio;
-  $("formKg").textContent = low!=null? `ต่ำสุดที่เคยถึง ${fmt(low,1)}` : "รอชั่งครบ 4 วัน";
-  const cur=low==null?115:Math.min(115,low); $("stageBar").style.width = next? Math.max(3,Math.min(100,(f.kg-cur)/(f.kg-next.kg)*100))+"%" : "100%";
-  const earned=TRAITS.filter(t=>{ try{return t.ok();}catch(e){return false;} });
-  $("formTraits").innerHTML=earned.map(t=>`<span class="trait">${t.t}</span>`).join("")+TRAITS.filter(t=>!earned.includes(t)).slice(0,2).map(t=>`<span class="trait lock" title="${t.how}">🔒 ${t.how}</span>`).join("");
-  $("formNext").textContent = next? `ด่านถัดไป ${next.kg} กก. ได้ ${next.gift} และรูปร่างใหม่` : "สุดทางแล้ว นี่คือตำนาน";
-  $("zooCount").textContent=`${i+1} / ${FORMS.length}`;
-  $("zoo").innerHTML=FORMS.map((x,k)=>`<div class="${k<i?"":k===i?"now":"lock"}">${mascotSVG("happy",levelOf(totalXp()),120,chubFor(x.kg),k)}<span>${k<=i? x.kg+" · "+(x.gift||"จุดเริ่ม") : "??? · "+x.kg}</span></div>`).join("");
-  const sp=species(); const pk=Object.entries(SPECIES).map(([id,s])=>`<button class="${id===sp&&settings.species?"on":""}" data-sp="${id}">${mascotSVG("happy",0,64,1,0,id)}${s.n}</button>`).join("");
-  $("pickHome").innerHTML=pk; $("pickAlbum").innerHTML=pk; $("pickCard").hidden=!db||!!settings.species;
-  document.querySelectorAll(".pick button").forEach(b=>b.onclick=async()=>{ try{ await upsert("settings","profile",{species:b.dataset.sp}); toast(`เลือก${SPECIES[b.dataset.sp].n}แล้ว`); }catch(e){} });
-  try{ const seen=localStorage.getItem("rt_form"); if(seen!=null && i>+seen){ celebrateForm(i); } localStorage.setItem("rt_form",String(i)); }catch(e){}
-}
-function celebrateForm(i){ const f=FORMS[i]; const d=document.createElement("div"); d.className="celebrate"; d.innerHTML=`<div class="box"><div class="mascot" style="width:150px;height:150px;flex-basis:150px">${mascotSVG("cheer",levelOf(totalXp()),150)}</div><h2>${f.title}</h2><p class="small">ถึง ${f.kg} แล้ว! ${mascotName()}ได้ ${f.gift} และเพรียวขึ้น</p><button class="btn accent block" id="celebOk2">เย้!</button></div>`; document.body.appendChild(d); d.querySelector("#celebOk2").onclick=()=>d.remove(); confetti(); }
-const TEASE={
- morning:["ตื่นยัง 👀 ตาชั่งรอจนง่วงแล้วนะ","เช้านี้ขอเลขเดียว แล้วฉันจะเงียบทั้งวัน สัญญา (อาจจะ)","ชั่งก่อน กาแฟทีหลัง… ล้อเล่น กาแฟก่อนก็ได้ แต่ชั่งด้วยนะ","ตาชั่งบอกว่าคิดถึง เหยียบหน่อย"],
- late:["ยังไม่ชั่งก็ไม่ว่า พรุ่งนี้เช้าฉันจะทวง… เบา ๆ","วันนี้ข้ามตาชั่งไปก่อน บันทึกมื้อสักมื้อให้ฉันดูหน่อยสิ","ไม่ชั่งก็ได้ แต่แวะมาหาแบบนี้ฉันก็ดีใจแล้ว"],
- back:["กลับมาแล้ว! ฉันไม่ถามหรอกว่าไปไหนมา (แต่คิดถึงนะ)","เฮ้ย มาแล้ว ไม่ต้องอธิบาย พิมพ์เลขมาเลย","หายไปแป๊บเดียวเอง ฉันยังนับว่าเธอยังอยู่ในเกม"],
- weighed:["ชั่งแล้ว! วันนี้เธอชนะฉันไปหนึ่งแต้ม","โอเค งานบังคับจบ ที่เหลือถ้าทำฉันจะแกล้งทำเป็นไม่ประทับใจ","เรียบร้อย ตอนนี้จะไปกินโกโก้ก็ไม่มีใครว่า (ชงเองนะ)"],
- move:["ไปขยับมาเหรอ ใครกันเนี่ย ไม่รู้จัก 😎","กล้ามเนื้อส่งข้อความมาว่า ขอบคุณ","วันนี้เท่มาก ฉันจะไม่พูดอะไรเพิ่ม… โอเคพูดแล้ว"],
- evening:["ก่อนนอนเล่าให้ฟัง 3 ข้อ แล้วฉันจะเล่านิทาน… ไม่เล่าหรอก แต่ให้ XP","คืนนี้นอนกี่โมง ฉันจะคอยนับ (ไม่นับหรอก แต่บอกหน่อย)","แท็บ คืนนี้ รอเธออยู่ 1 นาทีเอง"],
- kitchen:["ครัวปิดอยู่นะ ฉันเฝ้าตู้เย็นให้ ใครแอบเปิดฉันรู้","ปิดครัวอยู่ หิวก็ดื่มน้ำก่อน แล้วค่อยคุยกัน"],
- bad:["วันนี้ไม่ต้องทำอะไรเลย ฉันนั่งอยู่ข้าง ๆ นี่แหละ","พักได้ ไม่หักแต้ม ไม่ถาม พรุ่งนี้ค่อยว่ากัน"],
- good:["ภารกิจเกือบครบ เธอนี่มันตัวจริง","วันนี้ดีมาก ฉันจะจดไว้ในสมุดลับ (ไม่ลับ)"],
- quiet:["วันนี้ชั่งแล้ว ที่เหลือตามสบาย ฉันไม่กดดัน (กดดันนิดนึง)","แวะมาเฉย ๆ ก็ได้นะ ฉันชอบ"],
- giftmsg:["วันนี้เธอดูดีกว่าเมื่อวาน ฉันไม่ได้ดูตาชั่งนะ ดูที่เธอมา","รู้ไหมว่าคนที่พยายามครั้งที่ 5 หายากกว่าคนที่สำเร็จครั้งแรก","ถ้าวันนี้เหนื่อย จำไว้ว่าไข่ใบนี้ก็ยังอยู่ในสวนเพราะเธอ","ฉันเป็นแค่หนอนในแอป แต่ฉันเห็นทุกครั้งที่เธอมา","ครูที่ไม่ยอมแพ้กับตัวเอง สอนนักเรียนได้ดีกว่าที่คิดเยอะ"],
- coupon:["คูปอง: โกโก้ร้าน 1 แก้วโดยไม่ต้องรู้สึกผิด (นับในงบวันสังคม)","คูปอง: หมูกรอบ 6 ชิ้นเป็นกับข้าวร่วมโต๊ะ ใช้ได้สัปดาห์นี้","คูปอง: ข้ามเช็กอินก่อนนอน 1 คืน XP ยังได้ครบ","คูปอง: ชาบูกับเพื่อน ฉันไม่ถามอะไรเลยนอกจากน้ำจิ้ม"]};
-function seed(s){ let x=0; for(const c of s) x=(x*31+c.charCodeAt(0))>>>0; return x; }
-function pick(arr,key){ return arr[seed(ymd()+"|"+key+"|"+(settings.mascot_name||""))%arr.length]; }
-const XP={weigh:10, meal:5, mealCap:4, move:15, strength:5, night:10, fast:10, water:5, week:20, bad:5, win:5, body:10, measure:15};
-function dayWater(d){ const x=cache.daily.find(z=>z.date===d); return x? (+x.water||0):0; }
-function xpBreakdown(){
-  const b={weigh:cache.weight.length*XP.weigh, meal:0, move:0, night:0, fast:0, water:0, week:cache.weekly.length*XP.week, bad:0, win:cache.wins.length*XP.win};
-  const perDay={}; cache.food.forEach(f=>{ perDay[f.date]=(perDay[f.date]||0)+1; }); Object.values(perDay).forEach(n=>b.meal+=Math.min(n,XP.mealCap)*XP.meal);
-  cache.exercise.forEach(e=>{ b.move+=XP.move+(e.is_strength?XP.strength:0); });
-  cache.daily.forEach(d=>{ if(d.sleep_h!=null) b.night+=XP.night; if(d.bad_day) b.bad+=XP.bad; if((+d.water||0)>=6) b.water+=XP.water; });
-  cache.fast.forEach(f=>{ if((+f.hours||0)>=12) b.fast+=XP.fast; });
-  b.gift=cache.gifts.filter(g=>g.opened&&g.type==="xp").reduce((s,g)=>s+(+g.xp||0),0);
-  b.body=cache.body.length*XP.body; b.measure=cache.measure.length*XP.measure;
-  return b;
-}
-function totalXp(){ return Object.values(xpBreakdown()).reduce((a,c)=>a+c,0); }
-function levelOf(xp){ let i=0; LEVELS.forEach((l,k)=>{ if(xp>=l.xp) i=k; }); return i; }
-function activeDays(){ return new Set([...cache.weight,...cache.food,...cache.exercise,...cache.daily,...cache.wins,...cache.fast,...cache.body].map(x=>x.date).filter(Boolean)); }
-function streakInfo(){
-  const days=activeDays(); let d=ymd(); let n=0; let freezes=1+cache.gifts.filter(g=>g.opened&&g.type==="freeze"&&g.date>=addDays(ymd(),-6)).length; let used=0;
-  if(!days.has(d)){ d=addDays(d,-1); if(!days.has(d)) return {n:0,freeze:1}; }
-  for(let i=0;i<400;i++){ if(days.has(d)){ n++; } else { if(freezes>0){ freezes--; used++; } else break; } d=addDays(d,-1); }
-  // best streak ever (simple scan)
-  let best=0,run=0; const sorted=[...days].sort(); for(let i=0;i<sorted.length;i++){ if(i&&(new Date(sorted[i]+"T12:00:00")-new Date(sorted[i-1]+"T12:00:00"))/86400000<=2) run++; else run=1; best=Math.max(best,run); }
-  return {n, freeze:freezes, best};
-}
-function questList(){
-  const t=ymd(); const fastToday=cache.fast.some(f=>f.date===t&&(+f.hours||0)>=12);
-  return [
-    {k:"weigh",label:"พิมพ์เลขบนตาชั่ง",xp:XP.weigh,done:cache.weight.some(w=>w.date===t)},
-    {k:"body",label:"ส่งหน้าจอนาฬิกา (พยากรณ์ร่างกาย)",xp:XP.body,done:cache.body.some(b=>b.date===t)},
-    {k:"meal",label:"บันทึกอย่างน้อย 1 มื้อ",xp:XP.meal,done:todayFood().length>0},
-    {k:"move",label:"ขยับ (เดินก็นับ)",xp:XP.move,done:cache.exercise.some(e=>e.date===t)},
-    {k:"fast",label:"ปิดครัวครบ 12 ชม.",xp:XP.fast,done:fastToday},
-    {k:"water",label:"น้ำ 6 แก้ว",xp:XP.water,done:dayWater(t)>=6},
-    {k:"night",label:"เช็กอินก่อนนอน",xp:XP.night,done:cache.daily.some(d=>d.date===t&&d.sleep_h!=null)},
-  ];
-}
-function tier(t){ return settings.eco? "quick" : t; }
-function mascotName(){ return settings.mascot_name||SPECIES[species()].dn; }
-function equipped(){ return (cache.collection&&cache.collection.equip)||{}; }
-function mascotSVG(mood,level,size,chub,stageIdx,spId){
-  const sp=SPECIES[spId||species()]; const id=spId||species(); const S=size||108; const eq=equipped();
-  const k=chub==null? chubNow() : chub; const si=stageIdx==null? formIndex() : stageIdx; const s=(k-0.68)/0.32;
-  const rx=23+13*s, ry=27+3*s, cy=74, hx=60, hy=40, hr=19;
-  const eyeY = id==="hippo"?35: id==="penguin"?40: 38;
-  const eye=(x,y)=> mood==="sleepy" ? `<path d="M${x-4} ${y}q4 3 8 0" stroke="#4A3F55" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-    : (mood==="happy"||mood==="cheer") ? `<path d="M${x-4} ${y+1}q4-5 8 0" stroke="#4A3F55" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
-    : `<g data-eye><circle cx="${x}" cy="${y}" r="3" fill="#4A3F55"/><circle cx="${x+1}" cy="${y-1}" r="1.1" fill="#fff"/></g>`;
-  const mouth=(x,y)=> mood==="cheer" ? `<ellipse cx="${x}" cy="${y}" rx="3.6" ry="2.8" fill="#D97A8C"/>` : mood==="sleepy" ? `<path d="M${x-3} ${y}h6" stroke="#4A3F55" stroke-width="2" stroke-linecap="round"/>` : `<path d="M${x-4} ${y-1}q4 3.5 8 0" stroke="#4A3F55" stroke-width="2" fill="none" stroke-linecap="round"/>`;
-  const has=n=>si>=n;
-  let back="", body="", head="", face="", front="";
-  // behind body
-  if(has(4)) back+=`<path d="M${hx-14} 52Q${hx-rx-10} 90 ${hx-rx+2} 102H${hx+rx-2}Q${hx+rx+10} 90 ${hx+14} 52z" fill="#F48FB1" opacity=".9"/>`;
-  if(has(7)) back+=`<g fill="#fff" stroke="#E6DDFB" stroke-width="1.5"><path d="M${hx-rx+4} 64q-22-14-24 4 10 10 24 4z"/><path d="M${hx+rx-4} 64q22-14 24 4-10 10-24 4z"/></g>`;
-  if(id==="dragon"){ back+=`<path d="M${hx-rx+6} 62q-20-18-22 2 8 4 22 6z" fill="${sp.b}" stroke="${sp.d}" stroke-width="1.5"/><path d="M${hx+rx-6} 62q20-18 22 2-8 4-22 6z" fill="${sp.b}" stroke="${sp.d}" stroke-width="1.5"/><path d="M${hx+rx-4} 88q16 4 20-8l-4 1 1-5-5 3z" fill="${sp.c}"/>`; }
-  // body
-  body+=`<ellipse cx="${hx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${sp.c}"/><ellipse cx="${hx}" cy="${cy+4}" rx="${rx*0.62}" ry="${ry*0.62}" fill="${sp.b}"/>`;
-  const fc = has(1)? "#8E7CC3" : sp.d; const fx=Math.max(12,rx*0.55);
-  body+=`<ellipse cx="${hx-fx}" cy="101" rx="9" ry="5" fill="${fc}"/><ellipse cx="${hx+fx}" cy="101" rx="9" ry="5" fill="${fc}"/>`+(has(1)?`<path d="M${hx-fx-5} 100h10M${hx+fx-5} 100h10" stroke="#fff" stroke-width="1.5"/>`:"");
-  if(level>=5) body+=`<path d="M${hx} ${cy-4}l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#FFD54F"/>`;
-  if(has(3)) body+=`<path d="M${hx-7} 56l7 12 7-12" stroke="#E57373" stroke-width="3" fill="none"/><circle cx="${hx}" cy="70" r="5" fill="#FFD54F" stroke="#F9A825"/>`;
-  const armC = id==="penguin"? sp.d : sp.c;
-  const arms=`<ellipse cx="${hx-rx+3}" cy="70" rx="5.5" ry="11" fill="${armC}" transform="rotate(18 ${hx-rx+3} 70)"/><g data-arm><ellipse cx="${hx+rx-3}" cy="70" rx="5.5" ry="11" fill="${armC}" transform="rotate(-18 ${hx+rx-3} 70)"/></g>`;
-  // head + species
-  if(id==="elephant") head+=`<ellipse cx="${hx-19}" cy="${hy}" rx="13" ry="15" fill="${sp.c}"/><ellipse cx="${hx+19}" cy="${hy}" rx="13" ry="15" fill="${sp.c}"/><ellipse cx="${hx-19}" cy="${hy}" rx="8" ry="10" fill="#F7C5D9"/><ellipse cx="${hx+19}" cy="${hy}" rx="8" ry="10" fill="#F7C5D9"/>`;
-  if(id==="hippo") head+=`<circle cx="${hx-13}" cy="24" r="4.5" fill="${sp.d}"/><circle cx="${hx+13}" cy="24" r="4.5" fill="${sp.d}"/>`;
-  if(id==="bear") head+=`<circle cx="${hx-14}" cy="25" r="7" fill="${sp.c}"/><circle cx="${hx+14}" cy="25" r="7" fill="${sp.c}"/><circle cx="${hx-14}" cy="25" r="3.5" fill="#F7C5D9"/><circle cx="${hx+14}" cy="25" r="3.5" fill="#F7C5D9"/>`;
-  if(id==="dragon") head+=`<path d="M${hx-9} 25l-3-10 8 7zM${hx+9} 25l3-10-8 7z" fill="#FFD54F"/>`;
-  head+=`<circle cx="${hx}" cy="${hy}" r="${hr}" fill="${sp.c}"/>`;
-  if(id==="penguin") head+=`<ellipse cx="${hx}" cy="${hy+3}" rx="14" ry="12" fill="#fff"/>`;
-  if(id==="dragon") head+=`<path d="M${hx-3} 21l3-5 3 5z" fill="${sp.d}"/>`;
-  // face
-  face+=eye(hx-7,eyeY)+eye(hx+7,eyeY)+`<circle cx="${hx-12}" cy="${eyeY+6}" r="3" fill="#F7A8C0" opacity=".75"/><circle cx="${hx+12}" cy="${eyeY+6}" r="3" fill="#F7A8C0" opacity=".75"/>`;
-  if(id==="elephant") face+=`<path d="M${hx-4} ${hy+5}q-3 13 4 18q4 2 4-2q-4-4-1-16z" fill="${sp.c}" stroke="${sp.d}" stroke-width="1"/>`;
-  else if(id==="hippo") face+=`<ellipse cx="${hx}" cy="${hy+8}" rx="14" ry="8.5" fill="${sp.b}"/><circle cx="${hx-5}" cy="${hy+6}" r="1.6" fill="${sp.d}"/><circle cx="${hx+5}" cy="${hy+6}" r="1.6" fill="${sp.d}"/>`+mouth(hx,hy+12);
-  else if(id==="bear") face+=`<ellipse cx="${hx}" cy="${hy+7}" rx="8" ry="6" fill="${sp.b}"/><ellipse cx="${hx}" cy="${hy+5}" rx="2.6" ry="2" fill="#4A3F55"/>`+mouth(hx,hy+10);
-  else if(id==="penguin") face+=`<path d="M${hx-4} ${hy+5}h8l-4 5z" fill="#FFB74D"/>`;
-  else face+=mouth(hx,hy+8);
-  // accessories on head/neck
-  if(level>=1) front+=`<path d="M${hx-15} ${hy+16}q15 8 30 0" stroke="#F48FB1" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  if(has(6)) front+=Array.from({length:7},(_,i)=>`<circle cx="${hx-12+i*4}" cy="${hy+19+Math.sin(i/6*Math.PI)*3}" r="1.8" fill="#fff" stroke="#E6DDFB" stroke-width=".6"/>`).join("");
-  if(has(2)) front+=`<path d="M${hx-18} ${hy-6}q18-10 36 0" stroke="#F48FB1" stroke-width="4" fill="none"/>`;
-  if(has(5)) front+=`<g><rect x="${hx-14}" y="${eyeY-4}" width="11" height="8" rx="3" fill="#4A3F55" opacity=".85"/><rect x="${hx+3}" y="${eyeY-4}" width="11" height="8" rx="3" fill="#4A3F55" opacity=".85"/><path d="M${hx-3} ${eyeY}h6" stroke="#4A3F55" stroke-width="1.5"/></g>`;
-  if(level>=3) front+=`<g transform="translate(${hx+15} ${hy-14})"><circle r="3.5" fill="#F8BBD0"/><circle cx="4.5" cy="-2" r="2.6" fill="#F8BBD0"/><circle cx="-4" cy="-3" r="2.6" fill="#F8BBD0"/><circle cx="1" cy="-5" r="2.6" fill="#F8BBD0"/><circle r="1.6" fill="#FFF59D"/></g>`;
-  if(has(8)) front+=`<path d="M${hx-11} ${hy-17}l4 6 7-9 7 9 4-6v10h-22z" fill="#FFD54F" stroke="#F9A825"/>`;
-  if(level>=9) front+=`<ellipse cx="${hx}" cy="${hy-26}" rx="13" ry="3.5" fill="none" stroke="#FFD54F" stroke-width="2.5"/>`;
-  if(eq.bow) front+=`<g transform="translate(${hx-14} ${hy-15})"><path d="M0 0l-8-5v10zM0 0l8-5v10z" fill="#F48FB1"/><circle r="2.3" fill="#E91E63"/></g>`;
-  if(eq.beret) front+=`<ellipse cx="${hx}" cy="${hy-17}" rx="15" ry="5.5" fill="#B39DDB"/><circle cx="${hx+2}" cy="${hy-22}" r="2" fill="#B39DDB"/>`;
-  if(eq.flowercrown) front+=`<g fill="#F8BBD0">${[-12,-4,4,12].map(dx=>`<circle cx="${hx+dx}" cy="${hy-17+Math.abs(dx)/4}" r="3.3"/>`).join("")}</g>`;
-  if(eq.balloon) front+=`<path d="M${hx+rx-2} 66q8-20 6-44" stroke="#8C8198" stroke-width="1" fill="none"/><ellipse cx="${hx+rx+4}" cy="16" rx="8" ry="10" fill="#90CAF9"/>`;
-  const sparkle = mood==="cheer"||level>=7 ? '<g fill="#FFD54F"><path d="M14 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M106 60l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>' : '';
-  const zz = mood==="sleepy" ? '<text x="96" y="24" font-size="13" fill="#A99DB8" font-family="sans-serif">z</text><text x="104" y="14" font-size="10" fill="#A99DB8" font-family="sans-serif">z</text>' : '';
-  return `<svg viewBox="0 0 120 110" width="${S}" height="${S}" aria-label="${mascotName()}"><ellipse cx="60" cy="105" rx="${rx+4}" ry="4" fill="rgba(74,63,85,.08)"/>${back}${body}${arms}${head}${face}${front}${sparkle}${zz}</svg>`;
-}
-function mascotMood(){
-  const t=ymd(); const h=new Date().getHours(); const bad=cache.daily.find(d=>d.date===t&&d.bad_day);
-  if(bad) return "sleepy";
-  if(cache.exercise.some(e=>e.date===t)) return "cheer";
-  if(cache.weight.some(w=>w.date===t)) return "happy";
-  if(h>=22||h<5) return "sleepy";
-  return "neutral";
-}
-function bubbleText(){
-  const t=ymd(); const h_=new Date().getHours();
-  const weighed=cache.weight.some(w=>w.date===t); const bad=cache.daily.find(d=>d.date===t&&d.bad_day);
-  const days=activeDays(); const yesterday=days.has(addDays(t,-1)); const anyBefore=[...days].some(d=>d<t);
-  if(bad) return pick(TEASE.bad,"bad");
-  if(!weighed && anyBefore && !yesterday) return pick(TEASE.back,"back");
-  if(!weighed && h_<12) return pick(TEASE.morning,"m");
-  if(!weighed) return pick(TEASE.late,"l");
-  if(cache.exercise.some(e=>e.date===t)) return pick(TEASE.move,"mv");
-  if(fastCurrent&&fastCurrent.start_ts&&h_>=19) return pick(TEASE.kitchen,"k");
-  if(h_>=20 && !cache.daily.some(d=>d.date===t&&d.sleep_h!=null)) return pick(TEASE.evening,"e");
-  if(questList().filter(x=>x.done).length>=4) return pick(TEASE.good,"g");
-  return pick(TEASE.quiet,"q");
-}
-/* gifts */
-function giftFor(date){ // deterministic daily gift
-  const r=seed(date+"|gift")%100; const owned=new Set(ownedStickerIds());
-  if(r<45){ const pool=STICKERS.filter(s=>!s.ach&&!owned.has(s.id)); if(pool.length){ const rr=seed(date+"|rar")%100; const want=rr<60?1:rr<90?2:3; const cand=pool.filter(s=>s.r===want).length? pool.filter(s=>s.r===want): pool; return {type:"sticker", id:cand[seed(date+"|pick")%cand.length].id}; } return {type:"xp", xp:15}; }
-  if(r<75) return {type:"xp", xp:5+(seed(date+"|xp")%16)};
-  if(r<85) return {type:"msg", text:TEASE.giftmsg[seed(date+"|msg")%TEASE.giftmsg.length]};
-  if(r<90) return {type:"freeze"};
-  return {type:"coupon", text:TEASE.coupon[seed(date+"|cp")%TEASE.coupon.length]};
-}
-function ownedStickerIds(){ const g=cache.gifts.filter(x=>x.opened&&x.type==="sticker").map(x=>x.id); return [...new Set(g)]; }
-function achievements(){
-  const a=[]; const t=ymd(); const st=streakInfo();
-  if(cache.weight.length>=1) a.push("a_scale"); if(cache.weight.length>=7) a.push("a_scale7");
-  const gym=cache.exercise.filter(e=>e.is_strength).length; if(gym>=1) a.push("a_gym"); if(gym>=10) a.push("a_gym10");
-  if(cache.food.some(f=>f.photo)) a.push("a_photo");
-  if(cache.fast.some(f=>(+f.hours||0)>=12)) a.push("a_moon");
-  if(cache.daily.some(d=>(+d.water||0)>=8)) a.push("a_water");
-  if(st.n>=7||st.best>=7) a.push("a_fire7");
-  const days=[...activeDays()].sort(); for(let i=1;i<days.length;i++){ if((new Date(days[i]+"T12:00:00")-new Date(days[i-1]+"T12:00:00"))/86400000>=2){ a.push("a_back"); break; } }
-  if(cache.daily.some(d=>d.bad_day)) a.push("a_rest");
-  if(cache.weekly.length>=1) a.push("a_week");
-  const ws=weekStats(); if(ws.cur.avg!=null&&ws.cur.n>=4&&ws.cur.avg<=112) a.push("a_112");
-  if(levelOf(totalXp())>=6) a.push("a_pupa");
-  return a;
-}
-function renderGift(){
-  const t=ymd(); const acted=activeDays().has(t); const g=cache.gifts.find(x=>x.date===t);
-  const box=$("giftBox"), hint=$("giftHint"), btn=$("giftOpen"), rev=$("giftReveal");
-  if(g&&g.opened){ box.textContent="🎀"; hint.hidden=true; btn.hidden=true; rev.hidden=false; rev.innerHTML=giftHTML(g); return; }
-  rev.hidden=true; hint.hidden=false; box.textContent="🎁";
-  if(acted){ hint.textContent="กล่องเปิดได้แล้ว แตะเลย"; btn.hidden=false; box.classList.add("shake"); } else { hint.textContent="บันทึกอะไรสักอย่างวันนี้ กล่องจะเปิดได้"; btn.hidden=true; box.classList.remove("shake"); }
-}
-function giftHTML(g){
-  if(g.type==="sticker"){ const s=STICKERS.find(x=>x.id===g.id)||{e:"✨",n:"สติกเกอร์",r:1}; return `<div class="big">${s.e}</div><b>${s.n}</b><span class="small rar${s.r}">${s.r===3?"หายาก":s.r===2?"ไม่ธรรมดา":"ธรรมดา"}${s.wear?" · ใส่ให้เพื่อนได้ในกล่องสะสม":""}</span>`; }
-  if(g.type==="xp") return `<div class="big">⭐</div><b>+${g.xp} XP</b><span class="small muted">โบนัสวันนี้</span>`;
-  if(g.type==="freeze") return `<div class="big">❄️</div><b>วันพักเพิ่ม 1 วัน</b><span class="small muted">ใช้ได้ในสัปดาห์นี้ สตรีคไม่ขาด</span>`;
-  if(g.type==="coupon") return `<div class="big">🎟️</div><b>คูปอง</b><span class="small">${esc(g.text)}</span>`;
-  return `<div class="big">💌</div><span class="small">${esc(g.text)}</span>`;
-}
-$("giftOpen").onclick = async ()=>{ const t=ymd(); if(cache.gifts.find(x=>x.date===t&&x.opened)) return; const g=giftFor(t); try{ await setDoc("gifts", t, {date:t, opened:true, ...g}); confetti(); }catch(e){} };
-$("giftBox").onclick = ()=>{ if(!$("giftOpen").hidden) $("giftOpen").click(); };
-/* album */
-function renderAlbum(){
-  const owned=new Set([...ownedStickerIds(),...achievements()]); const eq=equipped();
-  $("albumCount").textContent=`${owned.size} / ${STICKERS.length}`;
-  $("album").innerHTML=STICKERS.map(s=>{ const o=owned.has(s.id); return `<div class="stk ${o?"own":"locked"} ${s.wear&&eq[s.wear]?"eq":""}" data-id="${s.id}" title="${s.n}"><span class="e">${s.e}</span><span>${o?s.n:(s.ach?"ทำจริงถึงได้":"???")}</span></div>`; }).join("");
-  document.querySelectorAll("#album .stk.own").forEach(el=>{ const s=STICKERS.find(x=>x.id===el.dataset.id); if(s&&s.wear) el.onclick=async()=>{ const e={...equipped()}; e[s.wear]=!e[s.wear]; try{ await upsert("collection","equip",{...e}); toast(e[s.wear]?"ใส่แล้ว":"ถอดแล้ว"); }catch(x){} }; });
-  const ach=achievements(); $("achList").innerHTML=STICKERS.filter(s=>s.ach).map(s=>`<div class="row between ${ach.includes(s.id)?"":"muted"}"><span>${ach.includes(s.id)?s.e:"🔒"} ${s.n}</span><span class="small">${ach.includes(s.id)?"ได้แล้ว":""}</span></div>`).join("");
-  const li=levelOf(totalXp()); $("mascot2").innerHTML=mascotSVG("happy",li,108); $("stageText").textContent=`${mascotName()} Lv.${li+1} ${LEVELS[li].t} — ${LEVELS[li].s}`;
-  $("levelList2").innerHTML=LEVELS.map((l,i)=>`<div class="row between ${i<=li?"":"muted"}"><span>${i<=li?"★":"☆"} Lv.${i+1} ${i<=li?l.t:"???"}</span><span class="num">${l.xp} XP</span></div>`).join("");
-}
-/* map + change */
-const STATIONS=[{kg:115,l:"จุดเริ่ม"},{kg:112,l:"ด่านแรก"},{kg:110,l:"ลบห้า"},{kg:105,l:"ลบสิบ"},{kg:99,l:"ต่ำกว่าร้อย"},{kg:92,l:"เท่าสถิติเดิม"},{kg:85,l:"???"},{kg:78,l:"???"}];
-function renderMap(){
-  const st=weekStats(); const ws=weightSeries();
-  const firstWeek=ws.slice(0,7).map(w=>+w.kg); const base=firstWeek.length? Math.min(settings.start_kg||115, mean(firstWeek)) : (settings.start_kg||115);
-  const cur = st.cur.avg!=null? Math.min(st.cur.avg, 115) : 115;
-  const lost = Math.max(0, base-cur);
-  const days=activeDays().size; const gym=cache.exercise.filter(e=>e.is_strength).length; const fastH=Math.round(cache.fast.reduce((s,f)=>s+(+f.hours||0),0)); const water=cache.daily.reduce((s,d)=>s+(+d.water||0),0); const moves=cache.exercise.length;
-  $("chg").innerHTML=`<div><b class="num">${lost>0?"−"+fmt(lost,1):"0.0"}</b><span>กก. จากช่วงเริ่ม (เฉลี่ย 7 วัน)</span></div><div><b class="num">${days}</b><span>วันที่มา</span></div><div><b class="num">${gym}</b><span>ครั้งที่ยิม/เวท</span></div><div><b class="num">${moves}</b><span>ครั้งที่ขยับทั้งหมด</span></div><div><b class="num">${fastH}</b><span>ชั่วโมงปิดครัวสะสม</span></div><div><b class="num">${water}</b><span>แก้วน้ำสะสม</span></div>`;
-  $("chgNote").textContent = ws.length<14? "ตัวเลข กก. จะเริ่มมีความหมายหลัง 2 สัปดาห์ ตอนนี้ดูแถวอื่นก่อน นั่นคือสิ่งที่ตาชั่งไม่บอก" : "";
-  const prev=weekStats(addDays(ymd(),-7));
-  const row=(l,a,b,dp,goodDown)=>{ const d=(a!=null&&b!=null)? a-b : null; const cls= d==null?"": (goodDown? (d<0?"up":d>0?"dn":"") : (d>0?"up":d<0?"dn":"")); return `<div class="r"><span>${l}</span><span class="num muted">${b!=null?fmt(b,dp):"–"}</span><span class="num">${a!=null?fmt(a,dp):"–"}</span><span class="num d ${cls}">${d!=null?(d>0?"+":"")+fmt(d,dp):""}</span></div>`; };
-  $("cmp").innerHTML=`<div class="r small muted"><span></span><span>ก่อน</span><span>นี้</span><span>ต่าง</span></div>`+row("น้ำหนักเฉลี่ย",st.cur.avg,prev.cur.avg,1,true)+row("วันที่บันทึกมื้อ",st.foodDays,prev.foodDays,0)+row("ยิม/เวท",st.gym,prev.gym,0)+row("โปรตีนเฉลี่ย",st.prot,prev.prot,0)+row("นอนเฉลี่ย",st.sleep,prev.sleep,1)+row("คะแนนพฤติกรรม",st.score,prev.score,0);
-  // map svg
-  const pts=STATIONS.map((s,i)=>({x: i%2? 240:80, y:40+i*72, ...s}));
-  let path=`M${pts[0].x} ${pts[0].y}`; for(let i=1;i<pts.length;i++){ const a=pts[i-1], b=pts[i]; path+=` C${a.x} ${a.y+36}, ${b.x} ${b.y-36}, ${b.x} ${b.y}`; }
-  // position: find segment
-  let idx=0; for(let i=0;i<pts.length-1;i++){ if(cur<=pts[i].kg && cur>pts[i+1].kg){ idx=i; break; } if(cur<=pts[pts.length-1].kg) idx=pts.length-2; }
-  const a=pts[idx], b=pts[idx+1]; const f=Math.max(0,Math.min(1,(a.kg-cur)/(a.kg-b.kg))); const mx=a.x+(b.x-a.x)*f, my=a.y+(b.y-a.y)*f;
-  const reached=i=>cur<=pts[i].kg+0.001; const visible=i=> i<=idx+1;
-  const li=levelOf(totalXp());
-  $("mapSvg").innerHTML=`<path d="${path}" stroke="var(--line)" stroke-width="10" fill="none" stroke-linecap="round"/><path id="mapProg" d="${path}" stroke="var(--accent)" stroke-width="10" fill="none" stroke-linecap="round" opacity=".9"/>`
-    +pts.map((p,i)=>`<g opacity="${visible(i)?1:.25}"><circle cx="${p.x}" cy="${p.y}" r="14" fill="${reached(i)?"var(--accent)":"var(--surface)"}" stroke="var(--accent)" stroke-width="3"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" font-size="12" fill="${reached(i)?"var(--accent-ink)":"var(--fg)"}" font-weight="700">${visible(i)?p.kg:"?"}</text><text x="${p.x+(i%2?-22:22)}" y="${p.y+4}" text-anchor="${i%2?"end":"start"}" font-size="12" fill="var(--fg)">${visible(i)?p.l:"หมอก"}</text></g>`).join("")
-    +`<g transform="translate(${mx-27} ${my-60})">${mascotSVG("happy",li,54).replace('<svg ','<svg x="0" y="0" ')}</g>`;
-  try{ const pr=$("mapProg"); const L=pr.getTotalLength(); pr.style.strokeDasharray=L; pr.style.strokeDashoffset=L*(1-(idx+f)/(pts.length-1)); }catch(e){}
-  $("mapPos").textContent = st.cur.avg!=null? `ตอนนี้ ${fmt(st.cur.avg,1)} → ด่านถัดไป ${b.kg}` : "ยังไม่มีค่าเฉลี่ย";
-}
-function renderPlay(){
-  const xp=totalXp(); const li=levelOf(xp); const cur=LEVELS[li]; const next=LEVELS[li+1];
-  if(lastXp!=null && xp>lastXp) xpFloat(xp-lastXp); if(db) lastXp=xp;
-  $("lvlBadge").textContent="Lv."+(li+1); $("lvlTitle").textContent=cur.t;
-  $("xpText").textContent = next? `${xp} / ${next.xp} XP` : `${xp} XP สูงสุดแล้ว`;
-  $("xpBar").style.width = next? Math.min(100,(xp-cur.xp)/(next.xp-cur.xp)*100)+"%" : "100%";
-  $("xpTotal").textContent=xp;
-  const s=streakInfo(); $("streakN").textContent=s.n; $("freezeN").textContent=s.freeze;
-  renderGift(); renderForm(); renderAlbum(); renderMap();
-  $("mascot").innerHTML=mascotSVG(mascotMood(),li,96); $("bubble").textContent=bubbleText();
-  const qs=questList(); $("questDone").textContent=`${qs.filter(q=>q.done).length}/${qs.length}`;
-  $("quests").innerHTML=qs.map(q=>`<div class="quest ${q.done?"done":""}" data-k="${q.k}" role="button" tabindex="0"><div class="box">${q.done?"✓":""}</div><span>${q.label}${q.done?"":'<br><small class="muted">แตะเพื่อทำ</small>'}</span><span class="xp">+${q.xp} XP</span></div>`).join("");
-  document.querySelectorAll("#quests .quest").forEach(el=>el.onclick=()=>questGo(el.dataset.k));
-  // water
-  const w=dayWater(ymd()); $("waterText").textContent=`${w} / 8 แก้ว`;
-  $("glasses").innerHTML=Array.from({length:8},(_,i)=>`<button class="glass" data-i="${i+1}" aria-label="แก้วที่ ${i+1}"><svg viewBox="0 0 34 40"><path d="M5 4h24l-3 32H8z" fill="${i<w?"var(--accent)":"var(--bg)"}" stroke="var(--line)" stroke-width="2"/>${i<w?'<path d="M9 12h16" stroke="rgba(255,255,255,.5)" stroke-width="2"/>':''}</svg></button>`).join("");
-  document.querySelectorAll("#glasses .glass").forEach(b=>b.onclick=async()=>{ const i=+b.dataset.i; const nw = i===w? i-1 : i; try{ await upsert("daily", ymd(), {date:ymd(), water:nw}); }catch(e){} });
-  // level-up celebration once per device
-  try{ const seen=+localStorage.getItem("rt_level")||0; if(li>seen){ localStorage.setItem("rt_level",String(li)); if(seen>0||li>0) celebrate(li); } }catch(e){}
-  $("mascotName").placeholder=mascotName();
-
-}
-function celebrate(li){
-  const d=document.createElement("div"); d.className="celebrate"; d.innerHTML=`<div class="box"><div class="mascot">${mascotSVG("cheer",li,120)}</div><h2>เลเวล ${li+1}: ${LEVELS[li].t}</h2><p class="small">${LEVELS[li].s}</p><button class="btn accent block" id="celebOk">เยี่ยม!</button></div>`;
-  document.body.appendChild(d); d.querySelector("#celebOk").onclick=()=>d.remove(); confetti();
-}
-function confetti(){
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const c=document.createElement("canvas"); c.className="confetti"; document.body.appendChild(c); const ctx=c.getContext("2d");
-  c.width=innerWidth; c.height=innerHeight; const cols=["#FFD166","#5FA879","#F28CB1","#7FC4B2","#D9534F"];
-  const ps=Array.from({length:120},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*3,r:4+Math.random()*5,a:Math.random()*6.28,c:cols[Math.floor(Math.random()*cols.length)]}));
-  let t=0; (function f(){ ctx.clearRect(0,0,c.width,c.height); ps.forEach(p=>{ p.y+=p.v; p.x+=Math.sin(p.a+t/10); ctx.fillStyle=p.c; ctx.fillRect(p.x,p.y,p.r,p.r*1.6); }); t++; if(t<180) requestAnimationFrame(f); else c.remove(); })();
-}
-/* kitchen-closed timer */
-function renderKitchen(){
-  clearInterval(ringTimer); ringTimer=null;
-  const pill=$("kitchenPill"), btn=$("kitchenToggle"), arc=$("ringArc");
-  if(!fastCurrent||!fastCurrent.start_ts){ pill.textContent="ครัวเปิดอยู่"; pill.className="pill"; btn.textContent="ปิดครัวแล้ว"; $("ringTime").textContent="0:00"; arc.style.strokeDashoffset=326.7; $("kitchenPhase").textContent="ปิดครัวหลังมื้อเย็น แล้วเปิดตอนเช้า 12 ชม. พอ ไม่ต้องยาวกว่านั้น"; document.querySelectorAll("#phases>div").forEach(x=>x.className=""); return; }
-  const tick=()=>{ const hrs=(Date.now()-new Date(fastCurrent.start_ts))/3600000; const hh=Math.floor(hrs), mm=Math.floor((hrs-hh)*60);
-    $("ringTime").textContent=`${hh}:${pad(mm)}`; arc.style.strokeDashoffset=326.7*(1-Math.min(1,hrs/12));
-    const ph = hrs<3?"กำลังย่อยอาหาร ดื่มน้ำได้ตามสบาย": hrs<6?"น้ำตาลในเลือดค่อย ๆ ลง ถ้าหิวดื่มน้ำ รอ 15 นาที": hrs<12?"ร่างกายดึงพลังงานจากที่สะสมไว้ ช่วงนี้แหละที่คุ้ม": hrs<14?"ครบ 12 ชม. แล้ว เยี่ยม จะเปิดครัวเมื่อไหร่ก็ได้": hrs<16?"เกินพอแล้ว กินเช้าโปรตีนได้เลย":"เกิน 16 ชม. หยุดตรงนี้ กินโปรตีนตอนนี้เลย (metformin)";
-    $("kitchenPhase").textContent=ph; pill.textContent = hrs>=12? "ครบแล้ว ✓" : "ปิดครัวอยู่"; pill.className = hrs>=16? "pill danger" : hrs>=12? "pill" : "pill warm";
-    document.querySelectorAll("#phases>div").forEach(x=>{ const h0=+x.dataset.h; const nextEl=x.nextElementSibling; const h1=nextEl? +nextEl.dataset.h : 99; x.className = hrs>=h1? "past" : hrs>=h0? "on":""; });
-  };
-  btn.textContent="เปิดครัว (กินได้แล้ว)"; tick(); ringTimer=setInterval(tick,30000);
-}
-$("kitchenToggle").onclick = async ()=>{
-  if(!db){ toast("ยังไม่เชื่อมฐานข้อมูล"); return; }
-  try{
-    if(!fastCurrent||!fastCurrent.start_ts){ await db.doc("fast/current").set({start_ts:new Date().toISOString(), auto:false}); toast("ปิดครัวแล้ว เจอกันตอนเช้า"); }
-    else { const start=new Date(fastCurrent.start_ts); const hours=Math.round((Date.now()-start)/360000)/10; const date=ymd();
-      await db.collection("fast").doc(date+"-"+pad(new Date().getHours())+pad(new Date().getMinutes())).set({date, start_ts:fastCurrent.start_ts, end_ts:new Date().toISOString(), hours, ts:new Date().toISOString()});
-      await db.doc("fast/current").delete(); toast(hours>=12? `ครบ ${hours} ชม. +${XP.fast} XP` : `เปิดครัวหลัง ${hours} ชม. ไม่เป็นไร คราวหน้าค่อยยาวกว่านี้`); }
-  }catch(e){ toast("ทำไม่สำเร็จ ลองใหม่"); }
+{
+const SLUG_START="2026-11-09", GYM_GOAL=30, GYM_END="2027-02-07";
+const PROGRAM={
+  A:{name:"ท่อนล่าง",ex:["Leg press","Seated leg curl","Hip abduction","Hip thrust","Calf (leg press)"]},
+  B:{name:"ท่อนบน",ex:["Chest press","Seated row","Lat pulldown","Shoulder press","Rope pushdown"]},
+  C:{name:"ทั้งตัว",ex:["Leg press","Chest press","Seated row","Leg extension","Plank (วินาที)"]}
 };
-$("ecoToggle").onchange=async e=>{ try{ await upsert("settings","profile",{eco:!!e.target.checked}); toast(e.target.checked?"เปิดโหมดประหยัดแล้ว":"ปิดโหมดประหยัด"); }catch(x){} };
-$("mascotSave").onclick = async ()=>{ const n=$("mascotName").value.trim(); if(!n) return; try{ await upsert("settings","profile",{mascot_name:n}); $("mascotName").value=""; toast("ตั้งชื่อแล้ว"); }catch(e){} };
+const QUICK=[{t:"ไข่ต้ม 2 ฟอง",p:13,k:150},{t:"อกไก่ 1 ซอง",p:23,k:120},{t:"นมโปรตีน 1 กล่อง",p:20,k:160},{t:"กรีกโยเกิร์ต",p:12,k:110},{t:"นมถั่วเหลืองไม่หวาน",p:8,k:90}];
+const DRINKS=[{t:"มัทฉะน้ำมะพร้าว",k:60,step:3},{t:"ชา/กาแฟไม่หวาน",k:15,step:4},{t:"ชาไทยหวาน 25%",k:150,step:2},{t:"น้ำมะพร้าว 1 แก้ว",k:50,step:3}];
+const APPTS=[
+  {d:"2026-12-30T16:00",t:"แม่: สูติ สุทธาเวช",n:"เตือนแม่ นำบัตรนัด"},
+  {d:"2027-02-03T13:00",t:"ต่อมไร้ท่อ สุทธาเวช",n:"ถามแผนหยุด Mounjaro"},
+  {d:"2027-03-26T08:00",t:"คลินิกโรคตา สุทธาเวช",n:"บอกหมอเรื่อง Mounjaro"},
+  {d:"2027-04-02T08:45",t:"แมมโม + อัลตราซาวด์ ศรีนครินทร์",n:"ห้ามทาแป้ง/โรลออน"},
+  {d:"2027-04-05T13:00",t:"Snoring Clinic สุทธาเวช",n:"ขอเบิกหน้ากาก CPAP ใหม่"},
+  {d:"2027-04-19T11:25",t:"ฟังผลเต้านม ศรีนครินทร์",n:"ไปถึงก่อน 10:55"},
+  {d:"2027-04-22T08:00",t:"สูติ + เจาะเลือด สุทธาเวช",n:"งดน้ำและอาหารหลัง 2 ทุ่มคืนก่อน"}
+];
+const DEF={budget_normal:1700,budget_social:2100,floor:1300,protein:140};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const hm=()=>{const d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes())};
+const pd=s=>{const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const thDate=s=>{const d=pd(s);return d.getDate()+" "+["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."][d.getMonth()]};
+let db=null, settings={...DEF}, C={weight:[],food:[],exercise:[],body:[],wins:[],lifts:[],daily:[]}, day="A", dayManual=false;
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),2200)};
 
-/* ---------- life: tap, blink, xp float, quick foods ---------- */
-let tapN=0, lastXp=null;
-const TAP_LINES=["อะไร จิ้มทำไม 😳","จั๊กจี้! ไปชั่งน้ำหนักไป","ฉันไม่ใช่ปุ่มนะ… โอเคเป็นก็ได้","วันนี้ดื่มน้ำกี่แก้วแล้ว ไม่ต้องตอบ แตะแก้วข้างล่าง","จิ้มฉันได้ XP ไหม… ไม่ได้ 555","รู้ไหมว่าเธอเปิดแอปมาหาฉัน นั่นแหละที่นับ","ถ้าเหงา กดแท็บ คุย ได้นะ ฉันอยู่ตรงนั้นด้วย","กล่องของขวัญเปิดหรือยัง ไปดูดิ","ฮึบ! (ทำท่ายกเวทให้ดู)","ครูขา หนูง่วง… ล้อเล่น ไปต่อ!"];
-function boing(el){ el.classList.remove("boing"); void el.offsetWidth; el.classList.add("boing"); setTimeout(()=>el.classList.remove("boing"),650); }
-$("mascot").onclick=()=>{ boing($("mascot")); const m=$("mascot"); m.classList.remove("wave"); void m.offsetWidth; m.classList.add("wave"); setTimeout(()=>m.classList.remove("wave"),950); $("bubble").textContent=TAP_LINES[(seed(ymd())+tapN++)%TAP_LINES.length]; };
-setInterval(()=>{ const m=$("mascot"); if(document.hidden||!m) return; m.classList.add("blink"); setTimeout(()=>m.classList.remove("blink"),200); }, 4200);
-function xpFloat(n){ if(n<=0) return; const r=$("xpBar").getBoundingClientRect(); const el=document.createElement("div"); el.className="xpfloat"; el.textContent=`+${n} XP`; el.style.left=(r.left+r.width/2)+"px"; el.style.top=Math.max(40,r.top-10)+"px"; document.body.appendChild(el); setTimeout(()=>el.remove(),1500); boing($("mascot")); }
-function renderQuick(){
-  const seen=new Map(); cache.food.slice().sort((a,b)=>(a.ts||"")<(b.ts||"")?1:-1).forEach(f=>{ const k=(f.text||"").trim(); if(k&&!seen.has(k)) seen.set(k,{...f,count:0}); if(seen.has(k)) seen.get(k).count++; });
-  const items=[...seen.values()].sort((a,b)=>b.count-a.count).slice(0,6);
-  $("quickCard").hidden=!items.length;
-  $("quickList").innerHTML=items.map((f,i)=>`<button data-i="${i}">${esc(f.text.length>34?f.text.slice(0,34)+"…":f.text)}<small class="num">${fmt(f.kcal_low)}–${fmt(f.kcal_high)} kcal · โปรตีน ${fmt(f.protein_g)} ก.</small></button>`).join("");
-  document.querySelectorAll("#quickList button").forEach(b=>b.onclick=async()=>{ const f=items[+b.dataset.i]; try{ await add("food",{date:ymd(),time:hm(),meal:selectedMeal||defaultMeal(),text:f.text,items:f.items||[],kcal_low:f.kcal_low,kcal_high:f.kcal_high,protein_g:f.protein_g,fiber_g:f.fiber_g||0,confidence:f.confidence||"กลาง",score:f.score||{},feedback:"บันทึกซ้ำ",social:!!f.social}); toast(`บันทึก ${f.text.slice(0,20)} แล้ว`); }catch(e){} });
+/* ---------- routing ---------- */
+const VIEWS=["today","gym","body","health"];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"today";
+  VIEWS.forEach(x=>$("v-"+x).hidden=x!==v);
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v));
+  if(v==="body") drawChart();}
+addEventListener("hashchange",route);
+
+/* ---------- data helpers ---------- */
+async function write(col,id,data){
+  if(!db){toast("ยังไม่เชื่อมฐานข้อมูล ลองเปิดหน้าใหม่");throw new Error("nodb")}
+  data.ts=new Date().toISOString();
+  if(id) await db.collection(col).doc(id).set(data,{merge:true}); else await db.collection(col).add(data);
+}
+const todayFood=()=>C.food.filter(f=>f.date===ymd());
+const gymDates=()=>[...new Set(C.exercise.filter(e=>e.date>=SLUG_START&&/ยิม|gym/i.test(e.type||"")).map(e=>e.date))].sort();
+function avg7(){const t=ymd();const w=C.weight.filter(x=>x.kg&&daysBetween(x.date,t)<7&&daysBetween(x.date,t)>=0);return w.length?w.reduce((a,b)=>a+ +b.kg,0)/w.length:null}
+
+/* ---------- dragon ---------- */
+function dragon(mood){
+  const eye=mood>=2?'<path d="M44 52q4-5 8 0M68 52q4-5 8 0" stroke="#2b1d2e" stroke-width="3" fill="none" stroke-linecap="round"/>':'<circle cx="48" cy="52" r="4" fill="#2b1d2e"/><circle cx="72" cy="52" r="4" fill="#2b1d2e"/>';
+  $("dragon").innerHTML=`<ellipse cx="60" cy="112" rx="34" ry="5" fill="#2b1d2e" opacity=".15"/>
+  <path d="M30 70q-18-6-20-22q14 4 24 10z" fill="#b8a1ff"/><path d="M90 70q18-6 20-22q-14 4-24 10z" fill="#b8a1ff"/>
+  <ellipse cx="60" cy="78" rx="30" ry="30" fill="#7fd8be"/><ellipse cx="60" cy="88" rx="18" ry="16" fill="#e9fff7"/>
+  <circle cx="60" cy="50" r="28" fill="#7fd8be"/><path d="M44 26l4-12 6 10M66 24l6-10 4 12" fill="#ffd66b"/>
+  ${eye}<ellipse cx="42" cy="62" rx="5" ry="3" fill="#ff8fab" opacity=".7"/><ellipse cx="78" cy="62" rx="5" ry="3" fill="#ff8fab" opacity=".7"/>
+  <path d="M54 64q6 ${mood>=1?6:2} 12 0" stroke="#2b1d2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${mood>=3?'<path d="M96 30l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1z" fill="#ffd66b"/>':''}`;
 }
 
-/* ---------- gym 90-day program ---------- */
-const GYM_START="2026-11-09", GYM_GOAL=30;
-const SESS={
- easy:{t:"แค่ไปให้ถึง",n:"สัปดาห์แรก ๆ เป้าคือร่างกายจำทางไปยิม ไม่ใช่เหนื่อย",x:[["เดินลู่ 15 นาที","ความเร็วพูดคุยได้ ชันนิดหน่อยถ้าไหว"],["Leg press 2×12","น้ำหนักเบาจนรู้สึกว่าง่ายไป"],["Chest press 2×12","เบา ๆ จับฟอร์ม"],["Seated row 2×12","ดึงช้า ปล่อยช้า"],["อบไอน้ำ/ซาวน่า 10 นาที","รางวัลของการมาถึง ดื่มน้ำก่อนและหลัง"]]},
- A:{t:"Full body A",n:"ขา อก หลัง · เพิ่มน้ำหนักเมื่อทำ 12 ครั้งได้ครบ 2 ครั้งติด",x:[["Leg press 3×12",""],["Chest press 3×12",""],["Seated row 3×12",""],["Leg curl 2×12","เครื่องงอขา"],["Plank 2×20 วิ","เข่าแตะพื้นได้"],["เดินลู่ชัน 15 นาที","ชัน 5–8% ความเร็วช้า"],["ซาวน่าถ้าอยาก",""]]},
- B:{t:"Full body B",n:"หลัง ไหล่ สะโพก · ท่าสะโพกช่วยเข่ามาก",x:[["Lat pulldown 3×12",""],["Shoulder press 3×12","เบากว่าที่คิด"],["Glute bridge 2×15","นอนหงายยกสะโพก ไม่ต้องใช้เครื่อง"],["Leg extension 2×12 เบา","ถ้าเข่าไม่ชอบ ข้ามได้"],["Face pull / ยางยืด 2×15",""],["ปั่นจักรยาน 15 นาที",""],["ซาวน่าถ้าอยาก",""]]},
- C:{t:"วันคาร์ดิโอ / คลาส",n:"เข้าคลาสอะไรก็ได้ที่มี หรือเลือกเครื่องที่ชอบ · วันนี้ไม่ต้องยก",x:[["คลาส 1 คลาส หรือ 30 นาที","เครื่องเดินวงรี / จักรยาน / ลู่ สลับได้"],["ยืดเหยียด 5 นาที",""],["อบไอน้ำ 10 นาที","วันนี้มาเพื่อให้ร่างกายชอบยิม"]]}};
-function gymVisits(){ return cache.exercise.filter(e=>e.date>=GYM_START&&/ยิม|เวท|ซาวน่า|อบไอน้ำ|คลาส|gym/i.test((e.type||"")+(e.note||""))); }
-function todaySession(){ const v=gymVisits(); const n=v.length; const doneToday=v.some(e=>e.date===ymd()); if(n<6) return {key:"easy",idx:n,doneToday}; const r=["A","C","B","A","C","B"][(n-6)%6]; return {key:r,idx:n,doneToday}; }
+/* ---------- today ---------- */
+function renderToday(){
+  const tf=todayFood(), prot=tf.reduce((a,f)=>a+(+f.protein_g||0),0);
+  const lo=tf.reduce((a,f)=>a+(+f.kcal_low||0),0), hi=tf.reduce((a,f)=>a+(+f.kcal_high||0),0);
+  const social=tf.some(f=>f.social), budget=social?settings.budget_social:settings.budget_normal;
+  $("protNow").textContent=Math.round(prot)+" g";
+  $("protBar").style.width=Math.min(100,prot/140*100)+"%";
+  const slots=[["เช้า",f=>f.time<"11:00"],["บ่าย",f=>f.time>="11:00"&&f.time<"17:00"],["เย็น",f=>f.time>="17:00"]];
+  $("anchors").innerHTML=slots.map(([n,fn])=>{const g=tf.filter(f=>f.time&&fn(f)).reduce((a,f)=>a+(+f.protein_g||0),0);return `<div class="anchor ${g>=25?"done":""}"><span>${n}</span><b>${Math.round(g)} g</b><span class="muted" style="color:inherit">${g>=25?"ครบ":"เป้า 30"}</span></div>`}).join("");
+  $("kcalNow").textContent=lo===hi?lo:`${lo}–${hi}`;
+  $("kcalGoal").textContent=`งบ ${budget} · ขั้นต่ำ ${settings.floor}`;
+  $("kcalBar").style.width=Math.min(100,hi/budget*100)+"%";
+  $("foodList").innerHTML=tf.length?tf.sort((a,b)=>(a.time||"").localeCompare(b.time||"")).map(f=>`<li><span>${esc(f.time||"")} ${esc(f.text||f.items||"")}</span><span class="muted">${esc(f.kcal_low||0)}${f.kcal_high&&f.kcal_high!=f.kcal_low?"–"+esc(f.kcal_high):""} · ${esc(f.protein_g||0)}g</span></li>`).join(""):'<li class="muted">ยังไม่มีมื้อวันนี้</li>';
+  const dr=tf.filter(f=>f.drink);
+  $("drinkNote").textContent=dr.length?`วันนี้: ${dr.map(d=>d.text).join(", ")}`:"บันไดของนวล: หวาน 25% → มัทฉะน้ำมะพร้าว → ไม่หวาน";
+  const w=C.weight.find(x=>x.date===ymd());
+  $("wNote").textContent=w?`วันนี้ ${w.kg} กก. · ดูค่าเฉลี่ย 7 วันในแท็บร่างกาย`:"ชั่งตอนเช้าหลังเข้าห้องน้ำ ไม่ต้องดูเลขรายวัน";
+  // next action
+  const n=gymDates().length, lastGym=gymDates().slice(-1)[0], gap=lastGym?daysBetween(lastGym,ymd()):99;
+  const isTue=new Date().getDay()===2, tueDone=C.body.some(b=>b.date===ymd()&&b.protocol==="tue");
+  let next;
+  if(isTue&&!tueDone) next="วันนี้วันอังคาร วัดตัวก่อนกินอะไร แล้วบันทึกในแท็บร่างกาย";
+  else if(prot<30&&new Date().getHours()<11) next="มื้อเช้ามีโปรตีน 30 g เช่น ไข่ต้ม 2 ฟอง + นมโปรตีน";
+  else if(gap>=2&&lastGym!==ymd()) next=`ไปยิมวัน ${day} (${PROGRAM[day].name}) หรือแค่ไปถึงแล้วอบซาวน่าก็นับ`;
+  else if(prot<100) next=`โปรตีนอีก ${Math.max(0,Math.round(130-prot))} g ให้ถึงเป้า เติมในมื้อถัดไป`;
+  else next="วันนี้ทำครบแล้ว เข้านอนก่อน 23:00 พร้อม CPAP";
+  $("nextText").textContent=next;
+  const votes=(prot>=100)+(lastGym===ymd())+(!!w)+(dr.some(d=>d.step>=3));
+  dragon(votes);
+  $("hSub").textContent=`ยิมครั้งที่ ${n} จาก ${GYM_GOAL} · วันนี้เก็บได้ ${votes} เสียงโหวตให้นวลเวอร์ชันใหม่`;
+}
+
+/* ---------- gym ---------- */
+function lastFor(name){return C.lifts.filter(l=>(l.ex||[]).some(x=>x.n===name)).sort((a,b)=>b.date.localeCompare(a.date)).map(l=>({date:l.date,...l.ex.find(x=>x.n===name)}))}
+function suggest(name){const h=lastFor(name);if(!h.length)return "ครั้งแรก: หาน้ำหนักที่ทำ 12 ครั้งได้แบบเหลือแรง";
+  const [a,b]=h,full=x=>x&&(x.reps||[]).length&&(x.reps||[]).every(r=>r>=12);
+  const gap=daysBetween(a.date,ymd());
+  if(gap>10) return `ครั้งก่อน ${a.kg} กก. · ห่างไป ${gap} วัน เริ่มที่ ${Math.round(a.kg*.9)} กก.`;
+  if(full(a)&&full(b)) return `<span class="up">เพิ่มน้ำหนัก 1 ขั้น</span> จาก ${esc(a.kg)} กก.`;
+  return `ครั้งก่อน ${esc(a.kg)} กก. × ${esc((a.reps||[]).join(", "))}`;}
 function renderGym(){
-  const v=gymVisits(); const n=v.length; $("gymCount").textContent=`${n} / ${GYM_GOAL}`;
-  $("gymVisits").innerHTML=Array.from({length:GYM_GOAL},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("");
-  const s=todaySession(); const S=SESS[s.key]; $("sessTitle").textContent= s.doneToday? "วันนี้ไปแล้ว เยี่ยม": "วันนี้ที่ยิม: "+S.t; $("sessTag").textContent=`ครั้งที่ ${n+(s.doneToday?0:1)}`; $("sessNote").textContent=S.n;
-  $("sessList").innerHTML=S.x.map((x,i)=>`<label><input type="checkbox" data-i="${i}"><span>${x[0]}<small>${x[1]}</small></span></label>`).join("");
-  const d=Math.max(0,Math.floor((new Date(ymd()+"T12:00:00")-new Date(GYM_START+"T12:00:00"))/86400000)); const pace=n/Math.max(1,d)*90;
-  $("gymWhy").textContent = d<1? "สมาชิกเหลือ ~3 เดือน ทุกครั้งที่ไปนับหมด แม้ไปแค่อบไอน้ำ กฎเดียวคือ ไปให้ถึงประตู ที่เหลือค่อยว่ากัน" : `วันที่ ${d} ของ 90 · ที่อัตรานี้จะได้ ${Math.round(pace)} ครั้ง ${pace>=GYM_GOAL?"ทัน 30 แน่":"เพิ่มอีกนิดก็ทัน"} · ไปแค่ซาวน่าก็นับ`;
+  const g=gymDates(), n=g.length, left=Math.max(0,daysBetween(ymd(),GYM_END)), need=Math.max(0,GYM_GOAL-n);
+  $("gymN").textContent=`${n} / ${GYM_GOAL}`; $("gymBar").style.width=Math.min(100,n/GYM_GOAL*100)+"%";
+  $("gymPace").textContent=need?`อีก ${need} ครั้ง ใน ${left} วัน ≈ ${(need/Math.max(1,left)*7).toFixed(1)} ครั้ง/สัปดาห์`:"ครบเป้าแล้ว";
+  if(!dayManual){const last=C.lifts.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+    if(last&&last.date===ymd()) day=last.day; else if(last) day={A:"B",B:"C",C:"A"}[last.day]||"A";}
+  $("dayPick").innerHTML=["A","B","C"].map(d=>`<button class="chip ${d===day?"on":""}" data-day="${d}">${d}</button>`).join("");
+  $("dayTitle").textContent=`วัน ${day} · ${PROGRAM[day].name}`;
+  $("exList").innerHTML=PROGRAM[day].ex.map((e,i)=>`<div class="ex"><h3>${esc(e)}</h3><div class="muted">${suggest(e)}</div></div>`).join("");
 }
-async function logGym(kind){
-  const s=todaySession(); const S=SESS[s.key]; const checked=[...document.querySelectorAll("#sessList input:checked")].map(c=>S.x[+c.dataset.i][0]);
-  const type = kind==="sauna"? "ยิม (ซาวน่า/อบไอน้ำ)": "ยิม "+S.t; const strength = kind!=="sauna" && s.key!=="C"; const minutes = kind==="sauna"? 15 : s.key==="easy"? 35 : 45;
-  try{ await add("exercise",{date:ymd(),time:hm(),type,minutes,intensity:kind==="sauna"?"เบา":"กลาง",est_kcal:kind==="sauna"?30:Math.round(3.5*115*minutes/60*0.8),is_strength:strength,note:checked.join(", ")||(kind==="sauna"?"ไปให้ถึงประตู":"")});
-    await add("wins",{date:ymd(),text: kind==="sauna"? "ไปยิมทั้งที่ไม่อยากออกกำลัง แค่ไปอบไอน้ำก็ยังไป" : `ยิมครั้งที่ ${gymVisits().length+1}: ${S.t}`});
-    $("gymStatus").textContent = strength? "บันทึกแล้ว · โปรตีน 25–40 ก. ภายใน 2 ชม. (อกไก่ 7-11 / ไข่ต้ม 2 / นมโปรตีน)" : "บันทึกแล้ว ดื่มน้ำเยอะ ๆ"; toast("นับแล้ว +XP"); }catch(e){}
-}
-$("gymDone").onclick=()=>logGym("full"); $("gymSauna").onclick=()=>logGym("sauna");
+$("dayPick").onclick=e=>{const b=e.target.closest("[data-day]");if(!b)return;day=b.dataset.day;dayManual=true;renderGym()};
 
-/* ---------- my body: measurements + wireframe ---------- */
-function navyBF(w,hip,neck,hcm){ if(!(w>0&&hip>0&&neck>0&&hcm>0)) return null; const v=163.205*Math.log10(w+hip-neck)-97.684*Math.log10(hcm)-78.387; return Math.round(v*10)/10; }
-function measures(){ return cache.measure.slice().sort((a,b)=>a.date<b.date?-1:1); }
-function wireframe(m,label,color){
-  // m: {chest,waist,hip,thigh,arm,neck} cm → half-widths in px (figure 120 wide, 260 tall); circumference/π ≈ width
-  const k=0.62; const W=c=>Math.max(8,(c||80)/Math.PI*k);
-  const sh=W((m.chest||100)*1.08), ch=W(m.chest||100), wa=W(m.waist||95), hp=W(m.hip||110), th=W((m.thigh||60)*1.0)*0.55, kn=th*0.62, ca=th*0.52, an=th*0.36, nk=W(m.neck||36)*0.9, hd=16;
-  const cx=60; const rings=[[22,nk,"neck"],[40,sh,"sh"],[62,ch,"ch"],[92,wa,"wa"],[122,hp,"hp"]];
-  let s=`<svg viewBox="0 0 120 262" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="262" rx="10" fill="#120D22"/>`;
-  s+=`<g stroke="${color}" stroke-width="1" fill="none" opacity=".9">`;
-  // head
-  s+=`<ellipse cx="${cx}" cy="14" rx="${hd*0.75}" ry="${hd*0.95}"/><path d="M${cx-hd*0.75} 14h${hd*1.5}M${cx} ${14-hd*0.95}v${hd*1.9}"/>`;
-  // torso outline left/right through rings
-  const L=rings.map(r=>`${cx-r[1]} ${r[0]}`).join(" L"), R=rings.slice().reverse().map(r=>`${cx+r[1]} ${r[0]}`).join(" L");
-  s+=`<path d="M${L} L${cx-hp*0.85} 140 L${cx+hp*0.85} 140 L${R} Z"/>`;
-  rings.forEach(r=>{ s+=`<ellipse cx="${cx}" cy="${r[0]}" rx="${r[1]}" ry="${Math.max(3,r[1]*0.22)}"/>`; });
-  for(let y=48;y<140;y+=10){ const t=(y-40)/100; const halfw=rings.reduce((acc,r,i,arr)=>{ if(i===0) return acc; const a=arr[i-1]; if(y>=a[0]&&y<=r[0]){ const f=(y-a[0])/(r[0]-a[0]); return a[1]+(r[1]-a[1])*f; } return acc; }, hp); s+=`<ellipse cx="${cx}" cy="${y}" rx="${halfw}" ry="${Math.max(2,halfw*0.2)}" opacity=".45"/>`; }
-  for(let i=-3;i<=3;i++){ s+=`<path d="M${cx+sh*i/3.5} 40 Q${cx+wa*i/3.5} 92 ${cx+hp*i/3.5} 140" opacity=".5"/>`; }
-  // arms
-  [[-1,"l"],[1,"r"]].forEach(([d])=>{ const ax=cx+d*(sh+W(m.arm||32)*0.55); s+=`<path d="M${cx+d*sh} 42 Q${ax} 70 ${ax-d*2} 118 L${ax-d*6} 150" stroke-width="1.2"/><path d="M${cx+d*(sh-1)} 46 Q${ax-d*W(m.arm||32)*0.9} 72 ${ax-d*W(m.arm||32)*0.8-d*2} 118" />`; for(let y=56;y<=112;y+=14){ s+=`<ellipse cx="${ax-d*W(m.arm||32)*0.42}" cy="${y}" rx="${W(m.arm||32)*0.45}" ry="2.5" opacity=".6"/>`; } });
-  // legs
-  [[-1],[1]].forEach(([d])=>{ const lx=cx+d*hp*0.45; s+=`<path d="M${lx-d*th} 140 L${lx-d*kn} 196 L${lx-d*ca} 230 L${lx-d*an} 256 L${lx+d*an} 256 L${lx+d*ca} 230 L${lx+d*kn} 196 L${lx+d*th} 140"/>`; [[150,th*0.98],[165,th*0.9],[180,th*0.78],[196,kn],[212,ca*1.05],[230,ca],[246,an*1.1]].forEach(r=>{ s+=`<ellipse cx="${lx}" cy="${r[0]}" rx="${r[1]}" ry="${Math.max(2,r[1]*0.25)}" opacity=".6"/>`; }); });
-  s+=`</g></svg>`; return s;
+/* ---------- body ---------- */
+function drawChart(){
+  const svg=$("wChart"), W=svg.clientWidth||320, H=170, pts=C.weight.filter(x=>x.kg).sort((a,b)=>a.date.localeCompare(b.date)).slice(-60);
+  const a=avg7(); $("avgTitle").textContent=a?`เฉลี่ย 7 วัน ${a.toFixed(1)} กก.`:"เฉลี่ย 7 วัน";
+  $("goalLine").textContent="เป้าถัดไป: เฉลี่ย 110 กก. ภายใน 31 ธ.ค. · ต่ำกว่า 100 ภายใน 1 เม.ย.";
+  if(pts.length<2){svg.innerHTML=`<text x="12" y="90" fill="currentColor" font-size="14">ชั่ง 2 วันขึ้นไปแล้วกราฟจะขึ้น</text>`;return}
+  const xs=pts.map(p=>pd(p.date).getTime()), ys=pts.map(p=>+p.kg), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys,109)-1, y1=Math.max(...ys)+1;
+  const X=t=>24+(t-x0)/(x1-x0||1)*(W-48), Y=v=>12+(y1-v)/(y1-y0)*(H-36);
+  const line=pts.map((p,i)=>(i?"L":"M")+X(xs[i]).toFixed(1)+" "+Y(ys[i]).toFixed(1)).join(" ");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<line x1="24" x2="${W-24}" y1="${Y(110)}" y2="${Y(110)}" stroke="var(--mint)" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="${W-24}" y="${Y(110)-6}" text-anchor="end" fill="var(--soft)" font-size="13">110</text>
+  <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  ${pts.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="3.5" fill="var(--accent)"/>`).join("")}
+  <text x="24" y="${H-4}" fill="var(--soft)" font-size="13">${thDate(pts[0].date)}</text>
+  <text x="${W-24}" y="${H-4}" text-anchor="end" fill="var(--soft)" font-size="13">${thDate(pts.at(-1).date)} · ${esc(pts.at(-1).kg)}</text>`;
 }
-function projectTo(m,wNow,wTarget){ if(!wNow||!wTarget) return m; const f=Math.sqrt(wTarget/wNow); const soft=1-(1-f)*0.55; return {chest:(m.chest||100)*soft, waist:(m.waist||95)*f, hip:(m.hip||110)*f, thigh:(m.thigh||60)*f, arm:(m.arm||32)*f, neck:(m.neck||36)*soft}; }
-function renderScan(){
-  const ms=measures(); const first=ms[0], last=ms[ms.length-1];
-  const ws=weightSeries(); const wNow= ws.length? +ws[ws.length-1].kg : 115;
-  const demo={chest:118,waist:112,hip:128,thigh:68,arm:38,neck:38};
-  const a=first||demo, b=last||demo; const col="#B39DFF";
-  $("figStart").innerHTML=wireframe(a,"",col); $("figNow").innerHTML=wireframe(b,"","#7FE3C4"); $("figFuture").innerHTML=wireframe(projectTo(b,wNow,100),"","#FFD54F");
-  $("figStartL").textContent= first? `${first.date} · เอว ${first.waist}` : "ยังไม่วัด (ตัวอย่าง)";
-  $("figNowL").textContent= last? `${last.date} · เอว ${last.waist}${first&&last!==first?` (${(last.waist-first.waist>0?"+":"")+fmt(last.waist-first.waist,1)})`:""}` : "วัดแล้วจะขึ้นตรงนี้";
-  $("figFutureL").textContent= last? `เอว ≈ ${fmt(projectTo(b,wNow,100).waist,0)} ซม. (ประมาณ)` : "ประมาณการ";
-  $("scanDate").textContent = last? `วัดล่าสุด ${thaiDate(last.date)}` : "";
-  $("scanNote").textContent = ms.length? "ทุกเส้นมาจากสายวัดจริงของคุณ ไม่ใช่เดาจากรูป ร่างขวาคือประมาณการเมื่อถึง 100 กก. ตามสัดส่วนปัจจุบัน" : "ตอนนี้เป็นร่างตัวอย่าง วัดตัวครั้งแรกข้างล่างแล้วโครงจะเป็นของคุณจริง ๆ";
-  // composition from watch
-  const bc=cache.body.filter(x=>x.body_fat_pct!=null||x.muscle_kg!=null).sort((x,y)=>x.date<y.date?-1:1); const lb=bc[bc.length-1];
-  const navy = last? navyBF(+last.waist,+last.hip,+last.neck,settings.height_cm||166) : null;
-  $("compDate").textContent= lb? thaiDate(lb.date):"";
-  $("comp").innerHTML = `<div><b class="num">${lb&&lb.body_fat_pct!=null?fmt(lb.body_fat_pct,1)+"%":"–"}</b><span>ไขมัน (นาฬิกา)</span></div><div><b class="num">${lb&&lb.muscle_kg!=null?fmt(lb.muscle_kg,1):"–"}</b><span>กล้ามเนื้อ กก.</span></div><div><b class="num">${navy!=null?fmt(navy,1)+"%":"–"}</b><span>ไขมัน (สูตรสายวัด)</span></div>`;
-  const svg=$("compSpark"); if(bc.length<2){ svg.innerHTML=`<text x="4" y="38" font-size="12" fill="var(--muted)">กราฟจะขึ้นเมื่อมีการวัดจากนาฬิกา 2 ครั้งขึ้นไป</text>`; }
-  else { const f=bc.map(x=>+x.body_fat_pct).filter(v=>!isNaN(v)); const mu=bc.map(x=>+x.muscle_kg).filter(v=>!isNaN(v)); const n=bc.length; const X=i=>6+i/(n-1)*308; const line=(arr,col)=>{ if(arr.length<2) return ""; const lo=Math.min(...arr)-1,hi=Math.max(...arr)+1; const Y=v=>58-(v-lo)/(hi-lo)*48; return `<path d="${arr.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ")}" stroke="${col}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; }; svg.innerHTML=line(f,"var(--warm)")+line(mu,"var(--accent)")+`<text x="6" y="12" font-size="10" fill="var(--warm)">ไขมัน %</text><text x="60" y="12" font-size="10" fill="var(--accent)">กล้ามเนื้อ กก.</text>`; }
-  $("mList").innerHTML = ms.slice().reverse().slice(0,6).map(m=>`<div class="item"><div class="t"><b class="num">${m.date}</b> เอว ${m.waist} · สะโพก ${m.hip} · คอ ${m.neck}${m.chest?` · อก ${m.chest}`:""}${m.thigh?` · ต้นขา ${m.thigh}`:""}${m.arm?` · แขน ${m.arm}`:""}${m.navy_bf!=null?` · ไขมัน ≈ ${m.navy_bf}%`:""}</div></div>`).join("");
-}
-$("mSave").onclick=async()=>{ const g=id=>parseFloat($(id).value)||null; const m={date:ymd(), waist:g("mWaist"), hip:g("mHip"), neck:g("mNeck"), chest:g("mChest"), thigh:g("mThigh"), arm:g("mArm")}; if(!(m.waist&&m.hip)){ toast("อย่างน้อยต้องมีเอวและสะโพก"); return; } m.navy_bf=navyBF(m.waist,m.hip,m.neck,settings.height_cm||166); try{ await setDoc("measure", ymd(), m); ["mWaist","mHip","mNeck","mChest","mThigh","mArm"].forEach(i=>$(i).value=""); $("mStatus").textContent = m.navy_bf!=null? `บันทึกแล้ว · ไขมันจากสูตรสายวัด ≈ ${m.navy_bf}% (ใช้ดูแนวโน้ม ไม่ใช่ค่าแน่นอน)` : "บันทึกแล้ว"; toast("วัดตัวแล้ว +15 XP"); await add("wins",{date:ymd(),text:`วัดตัวครั้งใหม่ เอว ${m.waist} ซม.`}); }catch(e){} };
-
-/* ---------- body weather (Samsung Health screenshots) ---------- */
-const RULES_BODY_READ=`อ่านตัวเลขจากภาพหน้าจอแอป Samsung Health (ภาษาไทย) ของ Galaxy Watch 8 ให้ครบที่สุด ถ้าไม่มีให้ใส่ null ห้ามเดา
-ตอบ JSON เท่านั้น: {"energy_score":80,"energy_label":"ดี","sleep_start":"01:43","sleep_end":"07:12","sleep_hours":5.5,"sleep_score":null,"deep_sleep_min":null,"sleep_hr":72,"hrv_ms":54,"skin_temp_delta":0.6,"breathing":12.0,"steps":6483,"resting_hr":null,"hr_now":87,"stress":null,"vascular_load":"สูงขึ้นเล็กน้อย","age_index":322,"age_label":"ต่ำ","body_fat_pct":null,"muscle_kg":null,"weight_kg":null,"cycle_day":null,"cycle_phase":null,"workouts":[],"factors":{"กิจกรรมวันก่อนหน้า":"พอใช้"},"notes":"สิ่งที่เห็นเพิ่มเติมสั้น ๆ"}
-sleep_hours คำนวณจาก sleep_start ถึง sleep_end ถ้ามี (ข้ามเที่ยงคืนได้) factors = ปัจจัยคะแนนพลังงานทุกข้อที่เห็นพร้อมระดับ`;
-const RULES_BODY_FORECAST=`คุณคือ "นักอ่านร่างกาย" ของ ${DEFAULTS.name} (หญิง 35 ครู ~115 กก. PCOS กิน metformin กำลังหยุด Mounjaro นอนดึกบ่อย บอกว่า "เดี๋ยวมีแรง เดี๋ยวไม่มีแรง ไม่เข้าใจร่างกายตัวเอง") ตอบภาษาไทย เพื่อนสนิทที่ตรงไปตรงมา ไม่ใช่หมอ
-หน้าที่: อธิบายว่า "วันนี้เป็นวันแบบไหน" จากข้อมูลนาฬิกา และทำให้เธอเข้าใจว่าความรู้สึกท้อ/หิว/ไม่มีแรงมีสาเหตุทางร่างกาย ไม่ใช่ความอ่อนแอ
-หลักที่ใช้: นอน <6 ชม. หรือนอนหลัง 01:00 → วันนี้หิวขึ้น (ฮอร์โมนหิวสูงขึ้น) อารมณ์ตกง่าย ตัดสินใจแย่ลงตอนบ่าย → แผน: โปรตีนเช้าครบ ของว่างบ่ายเตรียมไว้ ขยับเบา · หัวใจขณะหลับสูงกว่าค่าปกติของเธอ (หรือ >70) / HRV ต่ำกว่าปกติ → ร่างกายยังไม่ฟื้น ไม่ใช่วันยิมหนัก เดินพอ · อุณหภูมิผิว +0.5 ขึ้นไปหลายวันติด → อาจใกล้ประจำเดือนหรือเริ่มไม่สบาย น้ำหนักอาจขึ้นจากน้ำ ห้ามตกใจ · คะแนนพลังงาน ≥75 → วันดี ใช้ให้คุ้ม ยิมได้ · 50–74 → วันกลาง ทำตามแผนปกติ · <50 → วันพัก ขั้นต่ำสุดอย่างเดียว · ก้าว <5,000 เมื่อวาน → วันนี้เพิ่มเดิน 2,000 · ภาระหลอดเลือดสูงขึ้น → สัญญาณเครียด/นอนน้อย ไม่ต้องกลัว แต่ให้พักจริง
-ถ้ามีประวัติหลายวัน ให้ชี้ "รูปแบบ" ที่เห็น 1 ข้อ (เช่น ทุกครั้งที่นอนหลังตีหนึ่ง วันถัดมาหิวระดับ 7+)
-รูปแบบคำตอบ 5 บรรทัดพอดี: (1) วันนี้เป็นวันแบบ: ดี/กลาง/พัก + เหตุผลจากตัวเลข 1 ประโยค (2) สิ่งที่ร่างกายจะทำวันนี้ (หิว/อารมณ์/แรง) พูดให้เธอเข้าใจตัวเอง (3) แผนกิน 1 ประโยค (4) แผนขยับ 1 ประโยค (5) "ทำต่อ 1 อย่าง: ..." ไม่ตำหนิ ไม่พูดเรื่องน้ำหนักตัว ไม่วินิจฉัยโรค ถ้าเห็นค่าผิดปกติมาก (หัวใจขณะหลับ >90, หายใจ >20) ให้บอกว่าควรปรึกษาหมอ`;
-let bodyBlobs=[];
-$("bodyShots").onchange=async e=>{ const fs=[...(e.target.files||[])].slice(0,4); bodyBlobs=[]; $("bodyThumbs").innerHTML=""; for(const f of fs){ const b=await shrink(f); bodyBlobs.push(b); const im=document.createElement("img"); im.src=URL.createObjectURL(b); $("bodyThumbs").appendChild(im); } $("bodyRead").hidden=!bodyBlobs.length; };
-function bodyHistoryText(){ const rows=cache.body.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,10); return rows.map(r=>`${r.date}: พลังงาน ${r.energy_score??"-"} นอน ${r.sleep_hours??"-"}ชม. (${r.sleep_start??"-"}–${r.sleep_end??"-"}) HRหลับ ${r.sleep_hr??"-"} HRV ${r.hrv_ms??"-"} ผิว ${r.skin_temp_delta??"-"} ก้าว ${r.steps??"-"} | หิว ${(cache.daily.find(d=>d.date===r.date)||{}).hunger??"-"} เครียด ${(cache.daily.find(d=>d.date===r.date)||{}).stress??"-"} กิน ${fmt(cache.food.filter(f=>f.date===r.date).reduce((s,f)=>s+((+f.kcal_low||0)+(+f.kcal_high||0))/2,0))}`).join("\n"); }
-$("bodyRead").onclick=async()=>{
-  if(!sample||!bodyBlobs.length) return; $("bodyStatus").textContent="กำลังอ่านหน้าจอ…"; $("bodyRead").disabled=true;
-  try{
-    const r=await safeJSON(RULES_BODY_READ,{images:bodyBlobs,modelTier:tier("default"),cache:false});
-    const t=ymd(); const doc={date:t,...r}; Object.keys(doc).forEach(k=>{ if(doc[k]===undefined) delete doc[k]; });
-    $("bodyStatus").textContent="อ่านได้แล้ว กำลังพยากรณ์…";
-    const fc=await sample(RULES_BODY_FORECAST+`\n\nวันนี้ ${t} ${hm()} ข้อมูลที่อ่านได้: ${JSON.stringify(r)}\nประวัติ 10 วันล่าสุด (วันที่: นาฬิกา | ความรู้สึกที่เธอบันทึก):\n${bodyHistoryText()||"ยังไม่มี"}\nสัปดาห์นี้ยิม ${weekStats().gym} ครั้ง`,{modelTier:tier("default"),cache:false});
-    doc.forecast=fc.text; await upsert("body",t,doc); bodyBlobs=[]; $("bodyThumbs").innerHTML=""; $("bodyRead").hidden=true; $("bodyShots").value=""; $("bodyStatus").textContent=""; toast("พยากรณ์วันนี้พร้อมแล้ว");
-  }catch(e){ $("bodyStatus").textContent=errMsg(e); }
-  finally{ $("bodyRead").disabled=false; }
-};
+const chartObs=new ResizeObserver(()=>{if(!$("v-body").hidden)drawChart()}); chartObs.observe($("wChart"));
 function renderBody(){
-  const t=ymd(); const b=cache.body.find(x=>x.date===t)||cache.body.slice().sort((a,b)=>a.date<b.date?1:-1)[0];
-  if(!b){ $("vitals").hidden=true; $("forecast").hidden=true; $("bodyHint").hidden=false; $("bodyDate").textContent=""; return; }
-  $("bodyDate").textContent = b.date===t? "วันนี้" : thaiDate(b.date)+" (ล่าสุด)";
-  const v=[["พลังงาน",b.energy_score],["นอน",b.sleep_hours!=null?fmt(b.sleep_hours,1)+" ชม.":null],["HR หลับ",b.sleep_hr],["HRV",b.hrv_ms!=null?b.hrv_ms+" ms":null],["ผิว",b.skin_temp_delta!=null?(b.skin_temp_delta>0?"+":"")+b.skin_temp_delta+"°":null],["ก้าว",b.steps!=null?fmt(b.steps):null],["หายใจ",b.breathing],["หลับ",b.sleep_start&&b.sleep_end?b.sleep_start+"–"+b.sleep_end:null]].filter(x=>x[1]!=null&&x[1]!=="");
-  $("vitals").innerHTML=v.map(x=>`<div><b class="num">${x[1]}</b><span>${x[0]}</span></div>`).join(""); $("vitals").hidden=!v.length;
-  $("forecast").textContent=b.forecast||""; $("forecast").hidden=!b.forecast; $("bodyHint").hidden = b.date===t;
-  if(b.date!==t) $("bodyHint").textContent="ส่งหน้าจอของเช้านี้มา จะได้พยากรณ์วันนี้";
+  const comp=C.body.filter(b=>b.muscle_kg||b.body_fat_pct).sort((a,b)=>a.date.localeCompare(b.date));
+  const tue=comp.filter(b=>b.protocol==="tue"), use=tue.length?tue:comp, last=use.at(-1), first=use[0];
+  const fatKg=b=>b&&(b.fat_mass_kg||((b.weight_watch||b.weight)&&b.body_fat_pct?(b.weight_watch||b.weight)*b.body_fat_pct/100:null));
+  const cell=(t,v,u,d)=>`<div class="anchor"><span>${t}</span><b>${v==null?"–":(+v).toFixed(1)+" "+u}</b><span class="muted">${d}</span></div>`;
+  const diff=(f)=>first&&last&&first!==last&&f(first)!=null&&f(last)!=null?`${(f(last)-f(first)>0?"+":"")}${(f(last)-f(first)).toFixed(1)} ตั้งแต่ ${thDate(first.date)}`:(last?thDate(last.date):"ยังไม่มี");
+  $("compNow").innerHTML=cell("กล้ามเนื้อ",last&&last.muscle_kg,"กก.",diff(b=>b.muscle_kg))+cell("ไขมัน",fatKg(last),"กก.",diff(fatKg))+cell("รอบเอว",last&&last.waist,"ซม.",last&&last.waist?thDate(last.date):"วัดอังคารหน้า")+cell("ไขมัน %",last&&last.body_fat_pct,"%",tue.length?"ค่าวันอังคาร":"ค่าคร่าว ๆ");
+  const sl=C.body.filter(b=>b.sleep_score||b.sleep_hours).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  $("sleepList").innerHTML=sl.length?sl.map(b=>`<li><span>${thDate(b.date)} ${esc(b.sleep_start||"")}</span><span class="muted">${b.sleep_score?"คะแนน "+esc(b.sleep_score):""} ${b.sleep_hours?esc(b.sleep_hours)+" ชม.":""}</span></li>`).join(""):'<li class="muted">ส่งหน้าจอการนอนในแชตได้ ผมจะบันทึกให้</li>';
+  drawChart();
 }
 
-function questGo(k){
-  if(k==="weigh"){ show("home"); $("weighInput").focus(); $("weighCard").scrollIntoView({behavior:"smooth"}); toast("พิมพ์เลขแล้วกดบันทึก"); }
-  else if(k==="body"){ show("home"); $("bodyCard").scrollIntoView({behavior:"smooth"}); toast("เลือกภาพหน้าจอนาฬิกา"); }
-  else if(k==="meal"){ show("eat"); $("foodText").focus(); }
-  else if(k==="move"){ show("move"); toast("แตะเดียวก็ได้ เช่น เดิน 20 นาที"); }
-  else if(k==="fast"){ show("home"); $("kitchenCard").scrollIntoView({behavior:"smooth"}); if(!fastCurrent) $("kitchenToggle").click(); }
-  else if(k==="water"){ show("home"); const w=dayWater(ymd()); upsert("daily", ymd(), {date:ymd(), water:Math.min(8,w+1)}).then(()=>toast("+1 แก้ว")).catch(()=>{}); }
-  else if(k==="night"){ show("night"); }
-}
-/* ---------- render ---------- */
-function renderHeader(){ $("hdrDate").textContent = thaiDate(ymd()); }
-function renderHome(){
-  const ws=weightSeries(); const t=ymd();
-  const todayW = ws.find(w=>w.date===t);
-  $("weighTitle").textContent = todayW ? `วันนี้ชั่งแล้ว ${fmt(todayW.kg,1)} กก.` : "พิมพ์เลขบนตาชั่ง";
-  $("weighHint").textContent = todayW ? "พอแล้วสำหรับงานบังคับของวันนี้ ที่เหลือเป็นของแถม" : "ชั่งหลังเข้าห้องน้ำ ก่อนกิน ชุดเดิม แล้วไม่ต้องดูเลขรายวัน ดูค่าเฉลี่ย 7 วันข้างล่างแทน";
-  const last=ws[ws.length-1]; $("wLatest").textContent = last? fmt(last.kg,1):"–";
-  const st=weekStats();
-  $("wAvg").textContent = st.cur.avg!=null? fmt(st.cur.avg,1):"–";
-  $("wDelta").textContent = st.delta!=null? (st.delta>0?"+":"")+fmt(st.delta,2):"–";
-  const pill=$("trendPill");
-  if(st.cur.avg==null){ pill.textContent="ยังไม่มีข้อมูล"; pill.className="pill"; }
-  else if(st.delta==null){ pill.textContent=`เฉลี่ยจาก ${st.cur.n} วัน รออีกสัปดาห์ค่อยเทียบ`; pill.className="pill"; }
-  else if(st.delta<=-0.2){ pill.textContent="แนวโน้มลง"; pill.className="pill"; }
-  else if(st.delta<0.3){ pill.textContent="ทรงตัว (ปกติ ดูต่ออีกสัปดาห์)"; pill.className="pill"; }
-  else { pill.textContent="ขึ้นชั่วคราว (น้ำ/โซเดียม/เวทใหม่)"; pill.className="pill warm"; }
-  $("nextMilestone").textContent = settings.next_milestone;
-  renderSpark(ws);
-  const tt=todayTotals(); const b=budgetToday();
-  $("todayKind").textContent = tt.social? "วันสังคม":"วันปกติ";
-  $("kcalText").textContent = `${fmt(tt.kcal)} / ${fmt(b)}`;   const ki=$("kcalBar"); ki.style.width=Math.min(100,tt.kcal/b*100)+"%"; ki.className = tt.kcal>b? "over":"";
-  $("protText").textContent = `${fmt(tt.prot)} / ${settings.protein} ก.`; $("protBar").style.width=Math.min(100,tt.prot/settings.protein*100)+"%";
-  $("ck-weigh").classList.toggle("done",!!todayW);
-  $("ck-eat").classList.toggle("done",todayFood().length>0);
-  $("ck-move").classList.toggle("done",cache.exercise.some(e=>e.date===t));
-  $("ck-night").classList.toggle("done",cache.daily.some(d=>d.date===t));
-  // return line: days active in last 7
-  const active=new Set([...cache.weight,...cache.food,...cache.exercise,...cache.daily].map(x=>x.date).filter(d=>d>=addDays(t,-6)&&d<=t)).size;
-  $("returnLine").textContent = active? `7 วันที่ผ่านมาเปิดมาบันทึก ${active} วัน สิ่งที่วัดคือกลับมาเร็วแค่ไหน ไม่ใช่ไม่พลาดเลย` : "วันนี้คือวันแรก แค่พิมพ์เลขก็พอ";
-  const w=cache.wins.slice().sort((a,b)=>a.ts<b.ts?1:-1)[0];
-  $("winLine").textContent = w? `${thaiDate(w.date)} — ${w.text}` : "ยังไม่มีบันทึก ทุกก้าวเล็ก ๆ จะถูกจดไว้ตรงนี้";
-}
-function renderSpark(ws){
-  const svg=$("spark"); const t=ymd(); const from=addDays(t,-27);
-  const pts=ws.filter(w=>w.date>=from).map(w=>({x:(new Date(w.date+"T12:00:00")-new Date(from+"T12:00:00"))/86400000, y:+w.kg}));
-  if(pts.length<2){ svg.innerHTML=`<text x="4" y="38" font-size="12" fill="var(--muted)">กราฟจะขึ้นเมื่อมีน้ำหนัก 2 วันขึ้นไป</text>`; return; }
-  const ys=pts.map(p=>p.y); const lo=Math.min(...ys)-0.5, hi=Math.max(...ys)+0.5;
-  const X=x=>6+x/27*308, Y=y=>58-(y-lo)/(hi-lo)*52;
-  const d=pts.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");
-  const area=d+` L${X(pts[pts.length-1].x).toFixed(1)} 62 L${X(pts[0].x).toFixed(1)} 62 Z`;
-  // 7-day moving average
-  const ma=pts.map((p,i)=>{ const win=pts.filter(q=>q.x>p.x-7&&q.x<=p.x); return {x:p.x,y:mean(win.map(q=>q.y))}; });
-  const dm=ma.map((p,i)=>(i?"L":"M")+X(p.x).toFixed(1)+" "+Y(p.y).toFixed(1)).join(" ");
-  const last=pts[pts.length-1];
-  svg.innerHTML=`<path d="${area}" fill="var(--accent-soft)" opacity=".6"/><path d="${d}" stroke="var(--line)" stroke-width="1.5" fill="none"/><path d="${dm}" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="${X(last.x).toFixed(1)}" cy="${Y(last.y).toFixed(1)}" r="3.5" fill="var(--accent)"/><text x="6" y="12" font-size="10" fill="var(--muted)">${fmt(hi-0.5,1)}</text><text x="6" y="60" font-size="10" fill="var(--muted)">${fmt(lo+0.5,1)}</text>`;
-}
-function renderEat(){
-  const fs=todayFood().slice().sort((a,b)=>(a.time||"")<(b.time||"")?-1:1); const tt=todayTotals();
-  $("eatTotals").textContent = fs.length? `${fmt(tt.kcal)} kcal · โปรตีน ${fmt(tt.prot)} ก. · เหลือ ${fmt(Math.max(0,budgetToday()-tt.kcal))}` : "";
-  const L=$("foodList"); L.innerHTML="";
-  if(!fs.length){ L.innerHTML='<p class="small muted">ยังไม่มีมื้อวันนี้</p>'; return; }
-  fs.forEach(f=>{ const el=document.createElement("div"); el.className="item";
-    el.innerHTML=`<div class="t"><b>${f.meal||""} ${f.time||""}</b> ${esc(f.text||"")}<br><span class="small muted num">${fmt(f.kcal_low)}–${fmt(f.kcal_high)} kcal · โปรตีน ${fmt(f.protein_g)} ก. · ${f.confidence||""}${f.social?" · สังคม":""}</span></div><button class="del" aria-label="ลบ" title="ลบ">×</button>`;
-    el.querySelector(".del").onclick=()=>del("food",f.id); L.appendChild(el); });
-  if(!selectedMeal){ selectedMeal=defaultMeal(); } document.querySelectorAll("#mealChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.v===selectedMeal));
-}
-function renderMove(){
-  const from=addDays(ymd(),-6); const ex=cache.exercise.filter(e=>e.date>=from).sort((a,b)=>a.date<b.date?1:-1);
-  const L=$("moveList"); L.innerHTML=""; if(!ex.length){ L.innerHTML='<p class="small muted">ยังไม่มีบันทึก</p>'; return; }
-  ex.forEach(e=>{ const el=document.createElement("div"); el.className="item"; el.innerHTML=`<div class="t"><b>${thaiDate(e.date)}</b> ${esc(e.type||"")} ${e.minutes||""} นาที<br><span class="small muted num">นับจริง ≈ ${fmt(e.est_kcal||0)} kcal · ${e.intensity||""}</span></div><button class="del" aria-label="ลบ">×</button>`; el.querySelector(".del").onclick=()=>del("exercise",e.id); L.appendChild(el); });
-}
-function renderWeek(){
-  const st=weekStats();
-  $("weekRange").textContent = `${thaiDate(st.start)} – ${thaiDate(st.end)}`;
-  $("wkAvg").textContent = st.cur.avg!=null? fmt(st.cur.avg,1):"–";
-  $("wkDelta").textContent = st.delta!=null? (st.delta>0?"+":"")+fmt(st.delta,2):"–";
-  $("wkExp").textContent = st.expected!=null? fmt(st.expected,2):"–";
-  $("wkKcal").textContent = st.kcal!=null? fmt(st.kcal):"–";
-  $("wkProt").textContent = st.prot!=null? fmt(st.prot):"–";
-  $("wkLog").textContent = `${st.foodDays}/7`;
-  $("wkGym").textContent = st.gym; $("wkSocial").textContent = st.social; $("wkSleep").textContent = st.sleep!=null? fmt(st.sleep,1):"–";
-  $("wkScore").textContent = st.score;
-  $("wkScoreList").innerHTML = st.items.map(i=>`<div class="row between"><span>${i.label}</span><span class="num">${i.pts}/20</span></div>`).join("");
-  const W=$("winsAll"); W.innerHTML = cache.wins.length? cache.wins.slice().sort((a,b)=>a.ts<b.ts?1:-1).map(w=>`<div class="item"><div class="t"><b class="num">${w.date}</b> ${esc(w.text)}</div></div>`).join("") : '<p class="muted">ยังไม่มี</p>';
-  $("ecoToggle").checked=!!settings.eco;
-  $("settingsText").textContent = `วันปกติ ${settings.budget_normal} · วันสังคม ${settings.budget_social} · พื้นต่ำสุด ${settings.floor} · โปรตีน ${settings.protein} ก. · TDEE ที่ใช้ ${settings.tdee} · เป้าถัดไป ${settings.next_milestone} กก.`;
-}
-function renderAll(){ renderHeader(); renderHome(); renderPlay(); renderBody(); renderEat(); renderQuick(); renderMove(); renderGym(); renderWeek(); renderScan(); }
-function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-
-/* ---------- db ---------- */
-async function add(col,data){ if(!db){ toast("ยังไม่เชื่อมฐานข้อมูล ลองเปิดหน้าใหม่"); throw new Error("nodb"); } data.ts=new Date().toISOString(); const ref=await db.collection(col).add(data); return ref.id; }
-async function setDoc(col,id,data){ if(!db){ toast("ยังไม่เชื่อมฐานข้อมูล"); throw new Error("nodb"); } data.ts=new Date().toISOString(); await db.collection(col).doc(id).set(data); }
-async function upsert(col,id,data){ if(!db){ toast("ยังไม่เชื่อมฐานข้อมูล"); throw new Error("nodb"); } data.ts=new Date().toISOString(); const ref=db.collection(col).doc(id); const s=await ref.get(); if(s.exists) await ref.update(data); else await ref.set(data); }
-async function del(col,id){ try{ await db.collection(col).doc(id).delete(); toast("ลบแล้ว"); }catch(e){ toast("ลบไม่สำเร็จ"); } }
-function watch(col){ const u=db.collection(col).onSnapshot(snap=>{ cache[col]=snap.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }, e=>{ console.warn(col,e); }); unsub.push(u); }
-async function initDb(){
-  db = (window.claude&&claude.use)? await claude.use("db") : null;
-  if(!db){ $("weighHint").textContent="เปิดหน้านี้ขณะล็อกอิน claude.ai เพื่อให้บันทึกได้"; return; }
-  ["weight","food","exercise","daily","wins","journal","fast","weekly","gifts","body","measure"].forEach(watch);
-  db.doc("collection/equip").onSnapshot(s=>{ cache.collection={...cache.collection, equip: s.exists? s.data(): {}}; renderAll(); },()=>{});
-  db.doc("fast/current").onSnapshot(s=>{ fastCurrent = s.exists? s.data(): null; renderKitchen(); },()=>{});
-  try{ const s=await db.doc("settings/profile").get(); if(s.exists){ settings={...DEFAULTS,...s.data()}; renderAll(); } }catch(e){}
-  db.doc("settings/profile").onSnapshot(s=>{ if(s.exists){ settings={...DEFAULTS,...s.data()}; renderAll(); } },()=>{});
-}
-async function initSample(){
-  sample = (window.claude&&claude.use)? await claude.use("sample") : null;
-  if(!sample){ $("foodStatus").textContent="วิเคราะห์อัตโนมัติไม่พร้อมในมุมมองนี้ บันทึกเองได้"; $("foodManual").hidden=false; return; }
-  try{ sampleLimits = await sample.limits(); }catch(e){ sampleLimits=null; }
+/* ---------- health ---------- */
+function renderHealth(){
+  const now=new Date(), up=APPTS.filter(a=>new Date(a.d)>now-36e5*3).slice(0,5);
+  $("apptList").innerHTML=up.map(a=>{const dd=daysBetween(ymd(),a.d.slice(0,10));return `<li><span><b>${thDate(a.d)} ${a.d.slice(11)}</b> ${esc(a.t)}<br><span class="muted">${esc(a.n)}</span></span><span class="muted" style="white-space:nowrap">${dd<=0?"วันนี้":"อีก "+dd+" วัน"}</span></li>`}).join("");
+  const w=C.wins.slice().sort((a,b)=>(b.ts||b.date||"").localeCompare(a.ts||a.date||"")).slice(0,6);
+  $("winList").innerHTML=w.length?w.map(x=>`<li><span>${esc(x.text)}</span><span class="muted">${x.date?thDate(x.date):""}</span></li>`).join(""):'<li class="muted">ชัยชนะแรกกำลังมา</li>';
 }
 
-/* ---------- actions ---------- */
-$("weighSave").onclick = async ()=>{
-  const v=parseFloat($("weighInput").value); if(!(v>40&&v<250)){ toast("ใส่ตัวเลขระหว่าง 40–250"); return; }
-  try{ await setDoc("weight", ymd(), {date:ymd(), kg:v, note:""}); $("weighInput").value=""; toast("บันทึกแล้ว ไม่ต้องดูเลขรายวัน"); }catch(e){}
-};
-document.querySelectorAll("#mealChips .chip").forEach(c=>c.onclick=()=>{ selectedMeal=c.dataset.v; renderEat(); });
-let photoBlob=null;
-$("foodPhoto").onchange = async e=>{ const f=e.target.files&&e.target.files[0]; if(!f) return; photoBlob = await shrink(f); const url=URL.createObjectURL(photoBlob); $("foodPreview").src=url; $("foodPreview").hidden=false; };
-async function shrink(file){ // downscale to ≤1280px JPEG to keep prompt small
-  try{ const img=await createImageBitmap(file); const s=Math.min(1,1280/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*s); c.height=Math.round(img.height*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return await new Promise(r=>c.toBlob(r,"image/jpeg",.85)); }catch(e){ return file; }
+function renderAll(){renderToday();renderGym();renderBody();renderHealth()}
+
+/* ---------- boot ---------- */
+route(); renderAll();
+const timer=setTimeout(()=>{if(!db)$("hSub").textContent="ยังเชื่อมฐานข้อมูลไม่ได้ ลองเปิดหน้าใหม่"},10000);
+(async()=>{
+  db=window.claude&&claude.use?await claude.use("db"):null;
+  if(!db) return;
+  clearTimeout(timer);
+  Object.keys(C).forEach(col=>db.collection(col).onSnapshot(s=>{C[col]=s.docs.map(d=>({id:d.id,...d.data()}));renderAll()},e=>console.warn(col,e)));
+  db.doc("settings/profile").onSnapshot(s=>{if(s.exists){settings={...DEF,...s.data()};renderToday()}},()=>{});
+})();
 }
-async function analyzeFood(saveable){
-  const text=$("foodText").value.trim(); if(!text&&!photoBlob){ toast("พิมพ์หรือถ่ายรูปก่อน"); return; }
-  if(!sample){ $("foodManual").hidden=false; return; }
-  const tt=todayTotals(); const b=budgetToday()+($("foodSocial").checked?settings.budget_social-settings.budget_normal:0);
-  const prompt = RULES_FOOD + FOOD_DB + `\n\nบริบทวันนี้: กินไปแล้ว ${fmt(tt.kcal)} kcal โปรตีน ${fmt(tt.prot)} ก. งบวัน ${fmt(b)} โปรตีนเป้า ${settings.protein} มื้อ: ${selectedMeal||defaultMeal()} ${$("foodSocial").checked?"(มื้อสังคม/บุฟเฟ่ต์)":""} เวลา ${hm()}
-${saveable?"เธอกินมื้อนี้แล้ว":"เธอยังไม่ได้กิน แค่ถามว่าควรกิน/สั่งอย่างไร ให้ feedback เป็นคำแนะนำก่อนกิน"}
-สิ่งที่กิน: ${text||"(ดูจากรูป)"}${photoBlob?"\nมีรูปแนบ ประเมินขนาดจานจากรูป ถ้าไม่ชัดให้บอกความมั่นใจต่ำ":""}
-ตอบเป็น JSON เท่านั้น: {"items":[{"name":"","kcal_low":0,"kcal_high":0,"protein_g":0}],"kcal_low":0,"kcal_high":0,"protein_g":0,"fiber_g":0,"confidence":"สูง|กลาง|ต่ำ","main_driver":"","score":{"protein":"✅","veg":"⚠️","budget":"✅","fullness":"✅"},"feedback":"","swap":"","next_meal":["","",""],"one_thing":"ทำต่อ 1 อย่าง: ...","question":""}
-question = คำถามกลับ 1 ข้อเฉพาะถ้าจะเปลี่ยนตัวเลขเกิน 150 kcal ไม่งั้นเว้นว่าง`;
-  $("foodStatus").textContent="กำลังวิเคราะห์…"; $("foodAnalyze").disabled=true; $("foodAsk").disabled=true;
-  try{
-    const opts={modelTier:tier("default"), cache:false}; if(photoBlob && sampleLimits && sampleLimits.images) opts.images=[photoBlob];
-    const r = await safeJSON(prompt, opts);
-    pending = {...r, text, saveable};
-    showFoodResult(r, saveable); $("foodStatus").textContent="";
-  }catch(e){ $("foodStatus").textContent=errMsg(e); if(e&&(e.code==="not_granted"||e.code==="sampling_disabled")) $("foodManual").hidden=false; }
-  finally{ $("foodAnalyze").disabled=false; $("foodAsk").disabled=false; }
-}
-function showFoodResult(r, saveable){
-  $("frTitle").textContent = saveable? "ผลวิเคราะห์มื้อนี้":"คำแนะนำก่อนกิน";
-  $("frKcal").textContent = `${fmt(r.kcal_low)}–${fmt(r.kcal_high)}`; $("frProt").textContent = fmt(r.protein_g); $("frConf").textContent = r.confidence||"–";
-  const sc=r.score||{}; $("frScore").innerHTML = [["โปรตีน",sc.protein],["ผัก",sc.veg],["งบ",sc.budget],["อิ่มนาน",sc.fullness]].map(([l,v])=>`<div><b>${v||"–"}</b>${l}</div>`).join("");
-  $("frDriver").textContent = r.main_driver? "ตัวการหลัก: "+r.main_driver : "";
-  $("frFeedback").textContent = (r.feedback||"") + (r.question? " "+r.question:"");
-  $("frSwap").textContent = r.swap||""; $("frSwap").hidden=!r.swap;
-  $("frNext").innerHTML = (r.next_meal||[]).map(n=>`<div class="item"><div class="t">${esc(n)}</div></div>`).join("");
-  $("frOne").textContent = r.one_thing||"";
-  $("foodSave").hidden = !saveable; $("foodResult").hidden=false; $("foodResult").scrollIntoView({behavior:"smooth",block:"start"});
-}
-$("foodAnalyze").onclick=()=>analyzeFood(true); $("foodAsk").onclick=()=>analyzeFood(false);
-$("foodSave").onclick = async ()=>{
-  if(!pending) return; const r=pending;
-  try{ await add("food",{date:ymd(), time:hm(), meal:selectedMeal||defaultMeal(), text:r.text, items:r.items||[], kcal_low:+r.kcal_low||0, kcal_high:+r.kcal_high||0, protein_g:+r.protein_g||0, fiber_g:+r.fiber_g||0, confidence:r.confidence||"กลาง", score:r.score||{}, feedback:r.feedback||"", social:$("foodSocial").checked, main_driver:r.main_driver||"", photo:!!photoBlob});
-    const wasDinner=(selectedMeal||defaultMeal())==="เย็น"; resetFoodForm(); toast("บันทึกมื้อแล้ว"); if(wasDinner && !fastCurrent && db){ try{ await db.doc("fast/current").set({start_ts:new Date().toISOString(), auto:true}); toast("ปิดครัวให้แล้ว เปิดตอนเช้า"); }catch(e){} } }catch(e){}
-};
-$("foodDiscard").onclick=()=>{ resetFoodForm(); };
-function resetFoodForm(){ pending=null; $("foodResult").hidden=true; $("foodText").value=""; photoBlob=null; $("foodPreview").hidden=true; $("foodPhoto").value=""; $("foodSocial").checked=false; }
-$("foodManualSave").onclick = async ()=>{ const k=+$("mKcal").value, p=+$("mProt").value||0; const text=$("foodText").value.trim(); if(!(k>0)){ toast("ใส่แคลอรี่"); return; }
-  try{ await add("food",{date:ymd(), time:hm(), meal:selectedMeal||defaultMeal(), text, items:[], kcal_low:Math.round(k*0.9), kcal_high:Math.round(k*1.1), protein_g:p, fiber_g:0, confidence:"กลาง", score:{}, feedback:"บันทึกเอง", social:$("foodSocial").checked}); $("mKcal").value=""; $("mProt").value=""; resetFoodForm(); toast("บันทึกแล้ว"); }catch(e){} };
-
-document.querySelectorAll(".quickmove .chip").forEach(b=>b.onclick=async()=>{ const [type,min,inten]=b.dataset.q.split("|"); const met=/ลู่/.test(type)?5:3.3; try{ await add("exercise",{date:ymd(),time:hm(),type,minutes:+min,intensity:inten,est_kcal:Math.round(met*115*(+min)/60*0.8),is_strength:false,note:"แตะเดียว"}); toast(`บันทึก ${type} ${min} นาที`); }catch(e){} });
-$("moveAnalyze").onclick = async ()=>{
-  const text=$("moveText").value.trim(); const min=+$("moveMin").value||0; const watch=+$("moveKcalWatch").value||0;
-  if(!text&&!min){ toast("บอกว่าทำอะไรหรือกี่นาที"); return; }
-  const tt=todayTotals();
-  let r=null;
-  if(sample){
-    $("moveStatus").textContent="กำลังประเมิน…"; $("moveAnalyze").disabled=true;
-    try{ r = await safeJSON(RULES_MOVE+`\n\nวันนี้กินไปแล้ว ${fmt(tt.kcal)} kcal โปรตีน ${fmt(tt.prot)} ก. งบ ${fmt(budgetToday())} เวลา ${hm()}\nสิ่งที่ทำ: ${text||"ไม่ระบุ"} ${min?min+" นาที":""} ${watch?"นาฬิกาบอก "+watch+" kcal":""}\nประวัติ 7 วัน: ยิม ${weekStats().gym} ครั้ง\nตอบ JSON เท่านั้น: {"type":"ชื่อสั้น","minutes":0,"intensity":"เบา|กลาง|หนัก","est_kcal":0,"is_strength":false,"advice":"กินเพิ่มหรือพอ + เหตุผล ≤ 3 ประโยค","one_thing":"ทำต่อ 1 อย่าง: ..."}`, {modelTier:"quick",cache:false}); }
-    catch(e){ $("moveStatus").textContent=errMsg(e); }
-    finally{ $("moveAnalyze").disabled=false; }
-  }
-  if(!r){ // deterministic fallback
-    const m=min||30; const met=/เวท|ยิม|เครื่อง/.test(text)?3.5:/ลู่|ชัน|ปั่น/.test(text)?5:/เร็ว/.test(text)?3.8:3; const est=Math.round(Math.min(met*115*m/60, watch||Infinity)*0.8);
-    r={type:text||"ออกกำลังกาย",minutes:m,intensity:m>60?"หนัก":"กลาง",est_kcal:est,is_strength:/เวท|ยิม|เครื่อง/.test(text),advice:(/เวท|ยิม|เครื่อง/.test(text)?"เวทเทรนนิ่ง: โปรตีน 25–40 ก. ภายใน 2 ชม. (อกไก่ 7-11 / ไข่ต้ม 2 / นมโปรตีน) ถ้ายังมีงบ":"พอแค่นี้ ดื่มน้ำ ไม่ต้องกินคืน"),one_thing:"ทำต่อ 1 อย่าง: ดื่มน้ำ 2 แก้ว"};
-  }
-  try{ await add("exercise",{date:ymd(), time:hm(), type:r.type||text, minutes:+r.minutes||min, intensity:r.intensity||"กลาง", est_kcal:+r.est_kcal||0, watch_kcal:watch||null, is_strength:!!r.is_strength, note:text});
-    $("mrTitle").textContent=r.type||text; $("mrKcal").textContent=fmt(r.est_kcal||0); $("mrMin").textContent=r.minutes||min; $("mrInt").textContent=r.intensity||"–"; $("mrAdvice").textContent=r.advice||""; $("mrOne").textContent=r.one_thing||""; $("moveResult").hidden=false;
-    $("moveText").value=""; $("moveMin").value=""; $("moveKcalWatch").value=""; $("moveStatus").textContent=""; toast("บันทึกแล้ว");
-    if(r.is_strength) await add("wins",{date:ymd(), text:`ไปยิม/เวท ${r.minutes||min} นาที`});
-  }catch(e){}
-};
-
-["sleepH","hungerV","stressV"].forEach(id=>$(id).oninput=()=>{ $("sleepV").textContent=$("sleepH").value; $("hungerT").textContent=$("hungerV").value; $("stressT").textContent=$("stressV").value; });
-$("nightSave").onclick = async ()=>{
-  const d={date:ymd(), sleep_h:+$("sleepH").value, hunger:+$("hungerV").value, stress:+$("stressV").value, steps:+$("stepsV").value||null, logged_all: todayFood().length>0};
-  const journal=$("journalV").value.trim();
-  $("nightStatus").textContent="กำลังบันทึก…"; $("nightSave").disabled=true;
-  try{
-    await upsert("daily", ymd(), d);
-    if(journal) await add("journal",{date:ymd(), text:journal});
-    const tt=todayTotals(); const ex=cache.exercise.filter(e=>e.date===ymd()); const w=cache.weight.find(x=>x.date===ymd());
-    const summary = `วันนี้: ${todayFood().length} มื้อ ≈ ${fmt(tt.kcal)} kcal (งบ ${fmt(budgetToday())}) · โปรตีน ${fmt(tt.prot)} ก.${ex.length?` · ขยับ ${ex.map(e=>e.type+" "+(e.minutes||"")+" นาที").join(", ")}`:""}${w?` · ชั่ง ${fmt(w.kg,1)}`:""}\nนอน ${d.sleep_h} ชม. · หิว ${d.hunger}/10 · เครียด ${d.stress}/5${tt.kcal>0&&tt.kcal<settings.floor?`\n⚠️ วันนี้กินต่ำกว่า ${settings.floor} พรุ่งนี้เพิ่มมื้อโปรตีน (metformin + กินน้อย = เสี่ยงน้ำตาลต่ำ)`:""}`;
-    $("nrSummary").textContent=summary; $("nrReply").textContent=""; $("nightResult").hidden=false;
-    if(sample){ try{ const r=await sample(RULES_NIGHT+`\n\nข้อมูลวันนี้: ${summary}\nมื้อ: ${todayFood().map(f=>f.text).join(" / ")||"ไม่มีบันทึก"}${journal?`\n3 บรรทัดของเธอ: ${journal}`:""}\nพรุ่งนี้: ${new Date().getDay()===0?"จันทร์ (สอน)":""}`,{modelTier:"quick",cache:false}); $("nrReply").textContent=r.text; }catch(e){ $("nrReply").textContent="ทำต่อ 1 อย่าง: พรุ่งนี้เช้าแค่พิมพ์เลขบนตาชั่ง"; } }
-    else $("nrReply").textContent="ทำต่อ 1 อย่าง: พรุ่งนี้เช้าแค่พิมพ์เลขบนตาชั่ง";
-    $("journalV").value=""; $("nightStatus").textContent=""; toast("บันทึกแล้ว ฝันดี");
-  }catch(e){ $("nightStatus").textContent="บันทึกไม่สำเร็จ ลองใหม่"; }
-  finally{ $("nightSave").disabled=false; }
-};
-
-/* talk */
-function pushMsg(role,text){ chatHistory.push({role,content:text}); const el=document.createElement("div"); el.className="msg "+(role==="user"?"me":"ai"); el.textContent=text; $("chat").appendChild(el); el.scrollIntoView({behavior:"smooth",block:"end"}); return el; }
-function sysMsg(t){ const el=document.createElement("div"); el.className="msg sys"; el.textContent=t; $("chat").appendChild(el); }
-document.querySelectorAll("[data-mode]").forEach(c=>c.onclick=()=>{ chatMode=c.dataset.mode; document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("on",x===c)); sysMsg(chatMode==="coach"?"โหมดโค้ช":"โหมดเพื่อนร่วมทาง ไม่มีตัวเลข ฟังก่อน"); });
-function contextBlock(){
-  const st=weekStats(); const tt=todayTotals(); const wins=cache.wins.slice().sort((a,b)=>a.ts<b.ts?1:-1).slice(0,5).map(w=>`- ${w.date} ${w.text}`).join("\n");
-  const last=weightSeries().slice(-1)[0];
-  return chatMode==="coach"
-    ? `\n\nข้อมูลตอนนี้ (${ymd()} ${hm()}): น้ำหนักล่าสุด ${last?fmt(last.kg,1):"-"} เฉลี่ย 7 วัน ${st.cur.avg!=null?fmt(st.cur.avg,1):"-"} เทียบสัปดาห์ก่อน ${st.delta!=null?fmt(st.delta,2):"-"} · วันนี้กิน ${fmt(tt.kcal)} kcal โปรตีน ${fmt(tt.prot)} งบ ${fmt(budgetToday())} · สัปดาห์นี้ยิม ${st.gym} วันสังคม ${st.social} บันทึก ${st.foodDays}/7\nมื้อวันนี้: ${todayFood().map(f=>f.text).join(" / ")||"-"}\nหลักฐานล่าสุด:\n${wins||"-"}`
-    : `\n\nหลักฐาน (ชัยชนะเล็ก ๆ ที่จดไว้ ใช้อ้างอิงเมื่อเธอท้อ):\n${wins||"- ยังไม่มี"}\nวันนี้ ${ymd()} เธอเปิดแอปมา 7 วันที่ผ่านมาบันทึก ${new Set([...cache.weight,...cache.food,...cache.exercise,...cache.daily].map(x=>x.date).filter(d=>d>=addDays(ymd(),-6))).size} วัน`;
-}
-$("talkSend").onclick = async ()=>{
-  const t=$("talkInput").value.trim(); if(!t) return; $("talkInput").value="";
-  pushMsg("user",t);
-  if(RED_FLAGS.test(t)) $("hotline").hidden=false;
-  if(!sample){ pushMsg("assistant","ตอนนี้คุยอัตโนมัติไม่พร้อมในมุมมองนี้ เปิดหน้านี้จาก claude.ai ขณะล็อกอิน หรือพิมพ์ /talk ใน Claude Code"); return; }
-  const rules=(chatMode==="coach"?RULES_COACH:RULES_COMP)+contextBlock();
-  const msgs=[{role:"user",content:rules+"\n\n(ข้อความต่อไปคือบทสนทนาจริง ตอบข้อความล่าสุด)"},{role:"assistant",content:"รับทราบ"}, ...chatHistory.slice(-12)];
-  const el=pushMsg("assistant","…"); chatHistory.pop();
-  try{ const r=await sample(msgs,{modelTier:chatMode==="coach"?"default":"default",cache:false,onText:u=>{ el.textContent=u.text||"…"; }}); el.textContent=r.text; chatHistory.push({role:"assistant",content:r.text}); }
-  catch(e){ el.textContent=errMsg(e); }
-};
-$("talkInput").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); $("talkSend").click(); } });
-$("chatClear").onclick=()=>{ chatHistory=[]; $("chat").innerHTML=""; $("hotline").hidden=true; };
-$("winAdd").onclick = async ()=>{ const t=$("talkInput").value.trim(); if(!t){ toast("พิมพ์สิ่งที่ทำได้ลงช่องข้อความก่อน แล้วกดจด"); return; } try{ await add("wins",{date:ymd(), text:t}); $("talkInput").value=""; toast("จดไว้แล้ว"); }catch(e){} };
-
-/* week */
-$("weekDiag").onclick = async ()=>{
-  if(!sample){ $("weekStatus").textContent="ต้องเปิดจาก claude.ai ขณะล็อกอิน หรือพิมพ์ /week-review ใน Claude Code"; return; }
-  const st=weekStats(); $("weekStatus").textContent="กำลังวิเคราะห์…"; $("weekDiag").disabled=true;
-  const data=`สัปดาห์ ${st.start} ถึง ${st.end}\nเฉลี่ย 7 วัน ${st.cur.avg!=null?fmt(st.cur.avg,2):"-"} (ชั่ง ${st.weighDays}/7) สัปดาห์ก่อน ${st.prev.avg!=null?fmt(st.prev.avg,2):"-"} ลดจริง ${st.delta!=null?fmt(st.delta,2):"-"} คาดการณ์ ${st.expected!=null?fmt(st.expected,2):"-"} (TDEE ${settings.tdee} deficit ${st.deficit!=null?fmt(st.deficit):"-"})\nkcal เฉลี่ย ${st.kcal!=null?fmt(st.kcal):"-"} โปรตีนเฉลี่ย ${st.prot!=null?fmt(st.prot):"-"} บันทึก ${st.foodDays}/7 วัน ${st.meals} มื้อ ความมั่นใจต่ำ ${st.lowconf} มื้อ วันสังคม ${st.social}\nยิม/เวท ${st.gym} ครั้ง ออกกำลังรวม ${st.exMin} นาที นอนเฉลี่ย ${st.sleep!=null?fmt(st.sleep,1):"-"} เช็กอิน ${st.nights}/7\nคะแนนพฤติกรรม ${st.score}/100: ${st.items.map(i=>i.label+" "+i.pts).join(", ")}\nหลักฐานสัปดาห์นี้: ${cache.wins.filter(w=>w.date>=st.start&&w.date<=st.end).map(w=>w.text).join(" / ")||"-"}\nสัปดาห์ที่เท่าไหร่ของโปรแกรม: ${Math.max(1,Math.ceil(((new Date(st.end+"T12:00:00")-new Date("2026-11-03T12:00:00"))/86400000+1)/7))}`;
-  try{ const r=await sample(RULES_WEEK+"\n\nข้อมูล:\n"+data,{modelTier:tier("default"),cache:false}); $("wkText").textContent=r.text; $("weekResult").hidden=false;
-    await setDoc("weekly", isoWeek(st.end), {week:isoWeek(st.end), date:st.end, avg_kg:st.cur.avg, delta_kg:st.delta, expected_kg:st.expected, kcal_avg:st.kcal, protein_avg:st.prot, food_days:st.foodDays, gym:st.gym, social:st.social, sleep_avg:st.sleep, score:st.score, text:r.text});
-    $("weekStatus").textContent="บันทึกรายงานแล้ว"; }
-  catch(e){ $("weekStatus").textContent=errMsg(e); }
-  finally{ $("weekDiag").disabled=false; }
-};
-
-/* bad day */
-$("badDay").onclick = async ()=>{
-  const w=cache.wins.slice().sort((a,b)=>a.ts<b.ts?1:-1).slice(0,2);
-  $("badDayText").textContent = (w.length? "สิ่งที่คุณทำมาแล้วและมีคนเห็น: "+w.map(x=>x.text).join(" · ")+". " : "") + "วันนี้ไม่ต้องกินให้ถูก ไม่ต้องชั่ง ไม่ต้องบันทึกอะไร แค่เปิดมาบอกก็นับแล้ว";
-  $("badDayCard").hidden=false; $("badDayCard").scrollIntoView({behavior:"smooth"});
-  try{ if(db) await upsert("daily", ymd(), {date:ymd(), bad_day:true, note:"ไม่ไหว"}); }catch(e){}
-};
-$("badDayClose").onclick=()=>{ $("badDayCard").hidden=true; };
-$("goWeek").onclick=()=>show("week"); $("goMap").onclick=()=>show("map"); $("goAlbum").onclick=()=>show("album"); $("goScan").onclick=()=>show("scan");
-
-/* routing */
-const VIEWS=["home","eat","move","night","talk","week","map","album","scan"];
-function show(v){ if(!VIEWS.includes(v)) v="home"; VIEWS.forEach(x=>{ $("view-"+x).hidden = x!==v; }); document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.view===v)); if(location.hash!=="#"+v) history.replaceState(null,"","#"+v); window.scrollTo({top:0}); if(v==="week") renderWeek(); if(v==="eat") renderEat(); if(v==="map") renderMap(); if(v==="album") renderAlbum(); }
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>show(t.dataset.view));
-window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
-show(location.hash.slice(1)||"home");
-renderAll();
-initDb(); initSample();
 </script>
+</body>
+</html>
