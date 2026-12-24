@@ -47,7 +47,7 @@ daily_targets:
 weekly_targets:
   expected_loss_kg: 0.4-0.7      # หลังสัปดาห์ที่ 2; สัปดาห์ 1-2 อาจเห็น 1.5-2.5 (น้ำ)
   max_safe_loss_pct: 1.5
-  gym_sessions: 2                # สัปดาห์ 1-2 = 2 ครั้ง, สัปดาห์ 3+ = 3 ครั้ง
+  gym_sessions: 3                # รอบ A/B/C ดู agents/strength-program.md
   walks: 3
   logging_adherence_pct: 90
   buffet_or_social_meals_max: 2
